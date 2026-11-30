@@ -1,6 +1,6 @@
 // Keeps Othello10.html for use without a connection. Made by .tools/o10_build.py.
 // The lists (sets.txt ...) and GitHub are always asked over the network.
-const CACHE = 'othello10-d765d09e7cd5';
+const CACHE = 'othello10-ac2056dd1213';
 const FILES = ['Othello10.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
