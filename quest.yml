@@ -1,0 +1,42 @@
+name: Update Othello Quest records
+
+# Once an hour, and right after the tab "クエスト" of Othello10.html saved docs/quest/users.json
+# (a new player, a game asked for by its id, or "update now").
+on:
+  schedule:
+    - cron: '23 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/quest/users.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quest
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read profiles and games
+        run: python3 .github/scripts/quest_fetch.py docs/quest/users.json docs/quest/data.json
+      - name: Commit if changed
+        run: |
+          git add docs/quest/data.json
+          if git diff --cached --quiet; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Othello Quest records"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
