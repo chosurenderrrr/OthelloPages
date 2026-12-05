@@ -532,7 +532,7 @@
   </div>
 </div>
 
-<script type="application/json" id="build-stamp">{"hash": "6d8e791b5f50791157c2475ced3db25dbe597be2", "built": "2026-12-05T04:18:24Z"}</script>
+<script type="application/json" id="build-stamp">{"hash": "edd3d4cfc495d93913bf904fbd5151caad28604f", "built": "2026-12-05T07:55:38Z"}</script>
 <div id="footer">
   OTHELLO CYBER<br>
   <span id="book-status"></span><br>
@@ -121360,8 +121360,10 @@ function lineMoved(before) {
   if (before === _main) { _main = _kihuCur; return; }                      // 本譜の最後から打ち足した
   _branch = before.length / 2; _var = _kihuCur;                            // 本譜と違う手: 変化が始まる
 }
-// コピー・SAVE・暗記への追加の対象: 本譜の上なら本譜の全体、変化の中なら変化の全体
+// 棋譜の行に出すもの: 本譜の上なら本譜の全体、変化の中なら変化の全体
 function lineKifu() { return _mode === 'free' ? (_var || _main || _kihuCur) : _kihuCur; }
+// コピー・SAVE・暗記への追加の対象: いつも本譜の全体（変化は見るだけで、どこにも保存しない）
+function mainKifu() { return _mode === 'free' ? (_main || _kihuCur) : _kihuCur; }
 // 変化をやめて、分かれた局面へ戻る
 function backToMain() {
   if (_mode !== 'free' || !_var) return;
@@ -121610,7 +121612,7 @@ function render() {
   }
   const inVar = _mode === 'free' && !!_var;
   $('var-row').classList.toggle('on', inVar);
-  $('var-label').textContent = inVar ? `変化（${_branch + 1} 手目から）` : '';
+  $('var-label').textContent = inVar ? `変化（${_branch + 1} 手目から）  保存・コピーは本譜` : '';
   $('opening-line').textContent = _mode === 'free' ? _openingText : '';
   renderCands();
 }
@@ -122126,7 +122128,7 @@ const store = {
 };
 
 $('btn-save').addEventListener('click', () => {
-  _kihuSave = lineKifu();
+  _kihuSave = mainKifu();
   store.set(KIHU_SAVE_KEY, _kihuSave);
   showStatus('✔棋譜を保存しました');
 });
@@ -122189,8 +122191,8 @@ $('btn-kihu-copy-input').addEventListener('click', () => {
 });
 
 $('btn-display-copy').addEventListener('click', () => {
-  const text = $('kihu-display').textContent;
-  if (!text || text === '(なし)') { showStatus('棋譜がありません'); return; }
+  const text = mainKifu();
+  if (!text) { showStatus('棋譜がありません'); return; }
   copyToClipboard(text);
 });
 
@@ -122490,7 +122492,7 @@ function addTarget(defaultName) {
 
 $('btn-add-memo').addEventListener('click', () => {
   if (_start !== STANDARD_START) { setEditStatus('初期配置から始まる棋譜だけ登録できます（「対局」タブで並べた棋譜を使います）'); return; }
-  const kifu = lineKifu().toLowerCase();
+  const kifu = mainKifu().toLowerCase();
   if (kifu.length < 2) { setEditStatus('棋譜がありません。盤で手を進めるか、「対局」タブで棋譜を読み込みます'); return; }
   const { set, title } = addTarget('棋譜');
   set.entries.push({ title, rest: kifu });
