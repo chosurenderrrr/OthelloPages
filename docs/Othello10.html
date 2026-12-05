@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.github.io https://gist.githubusercontent.com https://api.github.com;">
   <meta name="theme-color" content="#04040f">
   <link rel="manifest" href="manifest.webmanifest">
@@ -14,404 +14,255 @@
 
     :root {
       --neon:   #00ffcc;
-      --neon2:  #ff00ff;
+      --neon2:  #ff6bff;
       --bg:     #04040f;
-      --bg2:    #090920;
-      --border: rgba(0,255,204,0.35);
+      --bg2:    #0b0b26;
+      --border: rgba(0,255,204,0.45);
+      --text:   #e4fff8;
+      --dim:    #a6dccd;
+      --gold:   #ffe08a;
+      --sky:    #9fd0ff;
+      --warn:   #ffa3a3;
+      --font:   system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+      --mono:   ui-monospace, "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+      --col:    560px;
+      --tabs-h: 56px;
     }
 
     body {
       background: var(--bg);
-      color: var(--neon);
-      font-family: 'Courier New', Courier, monospace;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
       display: flex;
       flex-direction: column;
       align-items: center;
       min-height: 100dvh;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
       user-select: none;
+      padding-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + 16px);
     }
+    input, textarea, select { -webkit-user-select: text; user-select: text; }
 
-    #title {
-      font-size: 15px;
-      letter-spacing: 6px;
-      padding: 10px 0 4px;
-      text-shadow: 0 0 10px var(--neon), 0 0 24px var(--neon);
-    }
-
-    #game-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-      max-width: 560px;
-      padding: 0 8px;
-    }
-
-    #board-wrapper {
-      display: flex;
-      gap: 8px;
-      align-items: stretch;
-      width: 100%;
-      flex-shrink: 1;
-      min-width: 0;
-    }
-
-    #board-canvas {
-      display: block;
-      touch-action: none;
-      cursor: crosshair;
-      flex: 1;
-      min-width: 0;
-      height: auto;
-    }
-
-    #side-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-top: 4px;
-      flex-shrink: 1;
-      min-width: 80px;
-    }
-
-    #side-panel button {
-      width: 100%;
-      min-width: 70px;
-      font-size: 11px;
-      padding: 0 8px;
-    }
-
-    #nav-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    #nav-row button {
-      height: 28px;
-      font-size: 12px;
-      padding: 0 12px;
-      min-width: 48px;
-    }
-
-    #kihu-wrap {
-      display: flex;
-      gap: 6px;
-      padding: 4px 8px;
-      width: 100%;
-      max-width: 520px;
-    }
-
-    #kihu-input {
-      flex: 1;
-      background: var(--bg2);
-      color: var(--neon);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 0 10px;
-      height: 28px;
-      font-size: 13px;
-      font-family: 'Courier New', monospace;
-      outline: none;
-    }
-
-    #kihu-btn-row {
-      display: flex;
-      gap: 6px;
-      padding: 0 8px 4px;
-      width: 100%;
-      max-width: 520px;
-    }
-
-    #kihu-btn-row button {
-      flex: 1;
-      height: 28px;
-      font-size: 11px;
-    }
-
-    #btn-kihu-clear {
-      height: 28px !important;
-      min-width: 36px;
-      padding: 0 6px;
-      font-size: 16px;
-    }
-
+    /* ---- 盤まわり。盤より上は高さが変わらない 1 行だけにして、盤とボタンが動かないようにする ---- */
     #indicator {
-      font-size: 12px;
-      line-height: 1.7;
-      color: rgba(0,255,204,0.85);
-      padding: 5px 12px 2px;
+      width: 100%; max-width: var(--col);
+      height: 36px; line-height: 36px;
+      padding: 0 12px;
+      font-size: 16px; font-weight: 600;
+      color: var(--neon);
       text-align: center;
-      text-shadow: 0 0 6px var(--neon);
-      white-space: pre-line;
-      word-break: break-all;
-      max-width: 500px;
-      width: 100%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-
-    #eval-status {
-      font-size: 11px;
-      min-height: 18px;
-      padding: 1px 12px;
-      text-align: center;
-      color: rgba(0,255,204,0.55);
-    }
-
-    .ctrl-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 4px 8px;
-      justify-content: center;
-      width: 100%;
-      max-width: 520px;
-    }
+    #game-container { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: var(--col); }
+    #board-wrapper { display: flex; justify-content: center; width: 100%; }
+    #board-canvas { display: block; flex: none; touch-action: none; cursor: crosshair; }
 
     button {
       background: var(--bg2);
       color: var(--neon);
       border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 0 14px;
-      height: 48px;
-      min-width: 64px;
-      font-size: 13px;
-      font-family: 'Courier New', monospace;
-      letter-spacing: 1px;
+      border-radius: 6px;
+      padding: 0 8px;
+      height: 46px;
+      min-width: 0;
+      font-size: 14px;
+      font-family: var(--font);
       cursor: pointer;
-      text-shadow: 0 0 7px var(--neon);
-      box-shadow: 0 0 6px rgba(0,255,204,0.15), inset 0 0 6px rgba(0,255,204,0.04);
+      touch-action: manipulation;
       transition: box-shadow 0.12s, background 0.12s;
     }
-
-    button:active { background: rgba(0,255,204,0.12); box-shadow: 0 0 16px var(--neon); }
-
+    button:active { background: rgba(0,255,204,0.16); box-shadow: 0 0 12px var(--neon); }
+    button:disabled { opacity: 0.45; }
     button.on {
       color: var(--neon2);
       border-color: var(--neon2);
-      text-shadow: 0 0 8px var(--neon2);
-      box-shadow: 0 0 14px var(--neon2), inset 0 0 8px rgba(255,0,255,0.12);
+      box-shadow: 0 0 10px rgba(255,107,255,0.55), inset 0 0 8px rgba(255,0,255,0.12);
     }
+    button.mini { height: 44px; min-width: 60px; padding: 0 10px; flex-shrink: 0; }
 
-    #kihu-input::placeholder { color: rgba(0,255,204,0.3); }
-    #kihu-input:focus { border-color: rgba(0,255,204,0.7); }
-
-    .threshold-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 2px 8px 8px;
-      font-size: 12px;
-      color: rgba(0,255,204,0.55);
-    }
-
-    #threshold-input, #depth-input {
-      width: 54px; height: 36px;
-      background: var(--bg2);
-      color: var(--neon);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 0 4px;
-      font-size: 14px;
-      font-family: 'Courier New', monospace;
-      text-align: center;
-      outline: none;
-    }
-
-    .divider {
-      width: calc(100% - 16px);
-      max-width: 504px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--border), transparent);
-      margin: 3px 0;
-    }
-
-    #kihu-display-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 12px;
-      color: rgba(0,255,204,0.7);
-      padding: 6px 12px 10px;
-      width: 100%;
-      max-width: 520px;
-    }
-    #kihu-display-text {
-      flex: 1;
-      word-break: break-all;
-      white-space: pre-wrap;
-      user-select: text;
-      -webkit-user-select: text;
-      cursor: text;
-    }
-    #kihu-btn-row {
-      display: flex;
-      gap: 6px;
-      padding: 0 8px 4px;
-      width: 100%;
-      max-width: 520px;
-    }
-    #kihu-btn-row button { flex: 1; }
-
-    #tsume-banner {
-      display: none;
-      width: 100%;
-      max-width: 520px;
-      background: rgba(255,0,255,0.08);
-      border: 1px solid rgba(255,0,255,0.4);
-      border-radius: 4px;
-      color: rgba(255,0,255,0.9);
-      font-size: 12px;
-      text-align: center;
-      padding: 6px 12px;
-      margin: 4px 0;
-      text-shadow: 0 0 8px rgba(255,0,255,0.6);
-    }
-
-    .section-toggle {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 12px;
-      font-size: 12px;
-      color: rgba(0,255,204,0.6);
-      cursor: pointer;
-      user-select: none;
-      letter-spacing: 1px;
-    }
-    .section-toggle:active { color: var(--neon); }
-
-    #book-panel, #kihu-bank-panel {
-      width: 100%;
-      max-width: 520px;
-      padding: 4px 8px 6px;
-    }
-    .book-score-row {
-      display: flex; gap: 6px; margin-bottom: 4px; align-items: center;
-    }
-    .book-score-row input[type=number] {
-      width: 70px; background:#090920; color:#ffaa00;
-      border:1px solid rgba(255,170,0,0.4); border-radius:3px;
-      padding:0 8px; height:44px; font-size:13px;
-      font-family:'Courier New',monospace; outline:none; text-align:center;
-    }
-    #book-list {
-      max-height: 160px; overflow-y: auto;
-      font-size: 11px; color: rgba(0,255,204,0.7);
-    }
-
-    /* ---- スマホ向けの縦 1 列の配置（詰めオセロ・暗記・編集のタブを含む） ---- */
-    input, textarea, select { -webkit-user-select: text; user-select: text; }
-    #board-wrapper { justify-content: center; }
-    #board-canvas { flex: none; }
-    .btn-grid { display: grid; gap: 6px; width: 100%; max-width: 520px; padding: 4px 8px; }
+    .btn-grid { display: grid; gap: 6px; width: 100%; max-width: var(--col); padding: 4px 8px; }
+    .btn-grid.c1 { grid-template-columns: 1fr; }
     .btn-grid.c2 { grid-template-columns: repeat(2, 1fr); }
     .btn-grid.c3 { grid-template-columns: repeat(3, 1fr); }
     .btn-grid.c4 { grid-template-columns: repeat(4, 1fr); }
-    .btn-grid button { min-width: 0; padding: 0 4px; font-size: 12px; letter-spacing: 0; height: 46px; }
-    #nav-row { width: 100%; margin-top: 2px; }
-    #nav-row button { height: 46px; font-size: 13px; padding: 0 4px; min-width: 0; }
-    #kihu-input { height: 44px; font-size: 16px; }
-    #kihu-btn-row button { height: 44px; font-size: 12px; }
-    #btn-kihu-clear { height: 44px !important; }
-    #opening-line {
-      font-size: 13px; min-height: 20px; padding: 0 12px; text-align: center;
-      color: #ffe08a; font-family: sans-serif; width: 100%; max-width: 520px; word-break: break-all;
-    }
-    #tsume-banner.on { display: block; white-space: pre-line; font-family: sans-serif; font-size: 13px; line-height: 1.6; }
+    #game-container .btn-grid:first-of-type { padding-top: 8px; }
 
-    #cand-list { display: none; width: 100%; max-width: 520px; padding: 2px 8px 4px; }
+    #opening-line {
+      width: 100%; max-width: var(--col); min-height: 24px; padding: 2px 12px 0;
+      font-size: 14px; text-align: center; color: var(--gold); overflow-wrap: anywhere;
+    }
+    #eval-status {
+      width: 100%; max-width: var(--col); min-height: 22px; padding: 0 12px;
+      font-size: 13px; text-align: center; color: var(--dim);
+    }
+    #folder-bar { display: none; }
+    #folder-bar.on { display: grid; }
+    #tsume-banner {
+      display: none;
+      width: calc(100% - 16px); max-width: calc(var(--col) - 16px);
+      background: rgba(255,0,255,0.1);
+      border: 1px solid rgba(255,107,255,0.55);
+      border-radius: 6px;
+      color: #ffc4ff;
+      font-size: 14px; line-height: 1.6;
+      text-align: center;
+      padding: 6px 12px;
+      margin: 4px 0;
+      white-space: pre-line;
+    }
+    #tsume-banner.on { display: block; }
+
+    /* ---- 候補手の一覧 ---- */
+    #cand-list { display: none; width: 100%; max-width: var(--col); padding: 2px 8px 4px; }
     #cand-list.on { display: block; }
     .cand-row {
-      display: flex; gap: 8px; align-items: baseline; padding: 9px 6px; cursor: pointer;
-      border-bottom: 1px solid rgba(0,255,204,0.15); font-size: 15px;
+      display: flex; gap: 8px; align-items: baseline; padding: 10px 6px; cursor: pointer;
+      border-bottom: 1px solid rgba(0,255,204,0.2); font-size: 16px;
     }
-    .cand-sq { width: 2.2em; font-weight: bold; }
-    .cand-val { width: 3.2em; text-align: right; font-weight: bold; }
-    .cand-umi { width: 6.8em; font-size: 12px; color: rgba(255,255,255,0.75); font-family: sans-serif; }
-    .cand-name { flex: 1; min-width: 0; color: #ffe08a; font-size: 13px; word-break: break-all; font-family: sans-serif; }
+    .cand-sq { width: 2.2em; font-weight: bold; font-family: var(--mono); color: var(--neon); }
+    .cand-val { width: 3.2em; text-align: right; font-weight: bold; font-family: var(--mono); }
+    .cand-umi { width: 6.8em; font-size: 13px; color: rgba(255,255,255,0.85); }
+    .cand-name { flex: 1; min-width: 0; color: var(--gold); font-size: 14px; overflow-wrap: anywhere; }
     .cand-more {
-      padding: 2px 6px 8px 2.9em; font-size: 12px; line-height: 1.7;
-      color: rgba(255,224,138,0.85); font-family: sans-serif; border-bottom: 1px solid rgba(0,255,204,0.15);
+      padding: 2px 6px 8px 2.9em; font-size: 13px; line-height: 1.7;
+      color: var(--gold); border-bottom: 1px solid rgba(0,255,204,0.2);
     }
     .k-book { color: #66d9ff; } .k-exact { color: #ffffff; } .k-mid { color: #ffe566; }
 
-    #tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; max-width: 520px; padding: 8px 8px 2px; }
-    #tabs button { min-width: 0; padding: 0; height: 46px; font-size: 14px; letter-spacing: 0; font-family: sans-serif; }
-    .page { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 520px; }
+    /* ---- タブ（画面の下に固定） ---- */
+    #tabs {
+      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: 100%; max-width: var(--col);
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+      background: #07071a;
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 20;
+    }
+    #tabs button {
+      height: var(--tabs-h); padding: 0; border: none; border-radius: 0; background: transparent;
+      border-top: 3px solid transparent;
+      font-size: 12px; color: var(--dim); box-shadow: none;
+    }
+    #tabs button.on { color: var(--neon2); border-top-color: var(--neon2); background: rgba(255,107,255,0.1); font-weight: 600; }
+
+    .page { display: none; flex-direction: column; align-items: center; width: 100%; max-width: var(--col); padding-top: 6px; }
     .page.on { display: flex; }
+    .divider {
+      width: calc(100% - 16px); height: 1px; margin: 6px 0;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+    .group-title {
+      width: 100%; padding: 14px 12px 2px; font-size: 14px; font-weight: 600; color: var(--gold);
+    }
+
+    /* ---- 棋譜 ---- */
+    #kihu-wrap, #kihu-btn-row { display: flex; gap: 6px; padding: 4px 8px; width: 100%; }
+    #kihu-btn-row button { flex: 1; }
+    #kihu-input {
+      flex: 1; min-width: 0; height: 46px; padding: 0 10px;
+      background: var(--bg2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      font-size: 16px; font-family: var(--mono); outline: none;
+    }
+    #kihu-input::placeholder, .text-input::placeholder { color: rgba(166,220,205,0.55); }
+    #kihu-input:focus, .text-input:focus, select:focus { border-color: var(--neon); }
+    #btn-kihu-clear { min-width: 46px; font-size: 18px; }
+    #kihu-display-row {
+      display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 6px 12px 8px;
+      font-size: 14px; color: var(--text);
+    }
+    #kihu-display-text {
+      flex: 1; min-width: 0; word-break: break-all; white-space: pre-wrap; font-family: var(--mono);
+      -webkit-user-select: text; user-select: text; cursor: text;
+    }
+
+    /* ---- 一覧・入力欄・案内 ---- */
     .list-box {
       width: calc(100% - 16px); max-height: 46vh; overflow-y: auto; margin: 4px 8px;
-      border: 1px solid var(--border); border-radius: 3px; -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border); border-radius: 6px; -webkit-overflow-scrolling: touch;
     }
     .list-row {
       display: flex; gap: 8px; align-items: center; padding: 12px 10px; cursor: pointer;
-      border-bottom: 1px solid rgba(0,255,204,0.12); font-size: 14px; font-family: sans-serif;
+      border-bottom: 1px solid rgba(0,255,204,0.16); font-size: 15px;
     }
-    .list-row.cur { color: #ffe08a; background: rgba(255,224,138,0.08); }
-    .list-row.back { color: #9fd0ff; }
-    .list-row .grow { flex: 1; min-width: 0; word-break: break-all; }
-    button.mini { height: 38px; min-width: 40px; padding: 0 8px; font-size: 13px; letter-spacing: 0; }
+    .list-row.cur { color: var(--gold); background: rgba(255,224,138,0.1); }
+    .list-row.back { color: var(--sky); }
+    .list-row .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .list-row .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .row-head { font-size: 13px; color: var(--sky); }
+    .row-title { font-size: 15px; overflow-wrap: anywhere; }
+    .row-sub { font-size: 13px; color: var(--dim); }
+    .row-detail {
+      padding: 8px 12px 12px; font-size: 14px; line-height: 1.7; white-space: pre-line;
+      background: rgba(0,255,204,0.06); border-bottom: 1px solid rgba(0,255,204,0.16);
+      overflow-wrap: anywhere; -webkit-user-select: text; user-select: text;
+    }
+    .row-detail .label { color: var(--gold); display: block; margin-top: 4px; }
+    .row-detail .link-btn { margin-top: 10px; white-space: normal; }
+    .res-win { color: #7cfc9a; } .res-loss { color: #ff9a9a; } .res-draw { color: var(--gold); }
+
     .note {
-      width: 100%; max-width: 520px; padding: 4px 12px; font-size: 12px; line-height: 1.7;
-      color: rgba(0,255,204,0.75); font-family: sans-serif; overflow-wrap: anywhere;
-      user-select: text; -webkit-user-select: text;
+      width: 100%; padding: 4px 12px; font-size: 14px; line-height: 1.7; color: var(--dim);
+      white-space: pre-line; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text;
     }
-    .note b { color: #ffe08a; font-weight: normal; }
+    .note:empty { display: none; }
+    .note b { color: var(--gold); font-weight: normal; }
+    .note.ok { color: #7cfc9a; }
+    .note.busy { color: var(--gold); }
+    .note.err {
+      width: calc(100% - 16px); margin: 4px 8px; padding: 8px 10px;
+      color: var(--warn); background: rgba(255,90,90,0.12);
+      border: 1px solid rgba(255,140,140,0.6); border-radius: 6px;
+    }
+    .note button { display: block; margin-top: 8px; padding: 0 16px; }
+    details.note { white-space: normal; }
+    details.note summary { cursor: pointer; padding: 8px 0; color: var(--sky); }
+    #q-workflow-help { display: none; }
+    #q-workflow-help.on { display: block; }
+
     .text-input, select {
-      width: calc(100% - 16px); margin: 3px 8px; height: 44px; background: var(--bg2); color: var(--neon);
-      border: 1px solid var(--border); border-radius: 3px; padding: 0 10px; font-size: 16px;
-      font-family: 'Courier New', monospace; outline: none;
+      width: calc(100% - 16px); margin: 3px 8px; height: 46px; background: var(--bg2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; font-size: 16px;
+      font-family: var(--font); outline: none;
     }
-    .field-row { display: flex; align-items: center; gap: 6px; width: 100%; padding: 0 8px; font-size: 12px; font-family: sans-serif; }
-    .field-row label { width: 5.8em; color: rgba(0,255,204,0.6); flex-shrink: 0; }
+    .field-row { display: flex; align-items: center; gap: 6px; width: 100%; padding: 0 8px; font-size: 14px; }
+    .field-row label { width: 5.6em; color: var(--dim); flex-shrink: 0; }
     .field-row .text-input { flex: 1; width: auto; margin: 3px 0; min-width: 0; }
-    .check-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 12px; font-size: 13px; font-family: sans-serif; }
-    .check-row input { width: 22px; height: 22px; }
-    details.note summary { cursor: pointer; padding: 6px 0; color: #9fd0ff; }
-    #footer {
-      font-size: 10px; line-height: 1.7; color: rgba(0,255,204,0.45); padding: 12px 12px 28px;
-      text-align: center; font-family: sans-serif; max-width: 520px; overflow-wrap: anywhere;
-      user-select: text; -webkit-user-select: text;
-    }
-    #nav-row { display: grid; }
-    #kihu-display-row button.mini { min-width: 60px; }
-    /* ---- クエスト・大会のタブ ---- */
-    #tabs { grid-template-columns: repeat(3, 1fr); }
-    button.mini { height: 44px; min-width: 44px; }
+    .field-row .text-input.num { flex: none; width: 84px; text-align: center; font-family: var(--mono); }
     .link-btn {
       display: flex; align-items: center; justify-content: center; text-align: center; height: 46px;
-      border: 1px solid var(--border); border-radius: 3px; color: var(--neon); background: var(--bg2);
-      font-size: 12px; text-decoration: none; padding: 0 4px; font-family: sans-serif;
+      border: 1px solid var(--border); border-radius: 6px; color: var(--neon); background: var(--bg2);
+      font-size: 14px; text-decoration: none; padding: 0 4px;
     }
-    .list-row .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-    .row-head { font-size: 12px; color: #9fd0ff; }
-    .row-title { font-size: 14px; overflow-wrap: anywhere; }
-    .row-sub { font-size: 12px; color: rgba(0,255,204,0.7); }
-    .row-detail {
-      padding: 8px 12px 12px; font-size: 13px; line-height: 1.7; font-family: sans-serif; white-space: pre-line;
-      color: #d8fff4; background: rgba(0,255,204,0.05); border-bottom: 1px solid rgba(0,255,204,0.12);
-      overflow-wrap: anywhere; user-select: text; -webkit-user-select: text;
+
+    /* ---- 最初の 1 回: 設定フォルダを選ぶ ---- */
+    #setup-card {
+      display: none; position: fixed; inset: 0; z-index: 30; padding: 16px;
+      align-items: center; justify-content: center; background: rgba(0,0,0,0.75);
     }
-    .row-detail .label { color: #ffe08a; display: block; margin-top: 4px; }
-    .row-detail .link-btn { margin-top: 10px; white-space: normal; }
-    .res-win { color: #7cfc9a; } .res-loss { color: #ff8a8a; } .res-draw { color: #ffe08a; }
-    .field-row button.mini { flex-shrink: 0; min-width: 64px; }
+    #setup-card.on { display: flex; }
+    #setup-card .card {
+      width: 100%; max-width: 420px; padding: 18px 12px 12px;
+      background: var(--bg2); border: 1px solid var(--neon); border-radius: 10px;
+      box-shadow: 0 0 24px rgba(0,255,204,0.35);
+    }
+    #setup-card h2 { font-size: 18px; color: var(--neon); padding: 0 8px 6px; }
+
+    #footer {
+      width: 100%; max-width: var(--col); padding: 20px 12px 8px; font-size: 12px; line-height: 1.7;
+      color: rgba(166,220,205,0.75); text-align: center; overflow-wrap: anywhere;
+      -webkit-user-select: text; user-select: text;
+    }
   </style>
 </head>
 <body>
 
-<div id="title">OTHELLO CYBER</div>
 <div id="indicator">...</div>
-<div id="opening-line"></div>
-<div id="eval-status"></div>
-<div id="tsume-banner"></div>
 <div id="game-container">
   <div id="board-wrapper">
     <canvas id="board-canvas"></canvas>
@@ -428,6 +279,13 @@
     <button id="btn-next5">+5 ▶▶</button>
   </div>
 </div>
+<!-- ここから下は高さが変わってよい（盤とボタンは上にあるので動かない） -->
+<div id="opening-line"></div>
+<div id="eval-status"></div>
+<div id="tsume-banner"></div>
+<div id="folder-bar" class="btn-grid c1">
+  <button id="btn-folder-reconnect">設定フォルダに接続</button>
+</div>
 
 <!-- 候補手の一覧（EVAL ON のとき）。行を押すと、その手の先にある定石が開く -->
 <div id="cand-list"></div>
@@ -439,35 +297,28 @@
   <button data-tab="edit">編集</button>
   <button data-tab="quest">クエスト</button>
   <button data-tab="events">大会</button>
+  <button data-tab="settings">設定</button>
 </div>
 
 <!-- ===== 対局 ===== -->
 <div id="page-game" class="page on">
-  <div id="kihu-wrap">
-    <input id="kihu-input" type="text" placeholder="棋譜入力 (例: f5d6c3...)" autocapitalize="off" autocomplete="off" spellcheck="false">
-    <button id="btn-kihu-clear" style="min-width:44px;padding:0 6px;font-size:16px" title="クリア">×</button>
-  </div>
-  <div id="kihu-btn-row">
-    <button id="btn-kihu-paste" title="クリップボードから貼り付け">貼付</button>
-    <button id="btn-kihu-copy-input" title="入力欄をコピー">コピー</button>
-    <button id="btn-kihu-load">棋譜読込</button>
-  </div>
-  <div class="divider"></div>
   <div id="kihu-display-row">
     <span id="kihu-display-text">棋譜: <span id="kihu-display">(なし)</span></span>
-    <button id="btn-display-copy" class="mini" style="flex-shrink:0" title="棋譜をコピー">コピー</button>
+    <button id="btn-display-copy" class="mini" title="棋譜をコピー">コピー</button>
   </div>
   <div class="btn-grid c2">
     <button id="btn-save">💾 SAVE</button>
     <button id="btn-load">📂 LOAD</button>
   </div>
-  <div class="threshold-row">
-    <span>MTD閾値</span>
-    <input id="threshold-input" type="number" value="18" min="0" max="60">
-    <span>マス</span>
-    <span>読み深さ</span>
-    <input id="depth-input" type="number" value="10" min="1" max="30">
-    <span>手</span>
+  <div class="divider"></div>
+  <div id="kihu-wrap">
+    <input id="kihu-input" type="text" placeholder="棋譜入力 (例: f5d6c3...)" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <button id="btn-kihu-clear" title="クリア">×</button>
+  </div>
+  <div id="kihu-btn-row">
+    <button id="btn-kihu-paste" title="クリップボードから貼り付け">貼付</button>
+    <button id="btn-kihu-copy-input" title="入力欄をコピー">コピー</button>
+    <button id="btn-kihu-load">棋譜読込</button>
   </div>
 </div>
 
@@ -529,31 +380,11 @@
   </div>
   <div id="edit-status" class="note"></div>
   <div class="divider"></div>
-  <div class="note">保存先(GitHub)</div>
-  <div class="field-row"><label>ユーザー名</label><input id="gh-owner" class="text-input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-  <div class="field-row"><label>リポジトリ</label><input id="gh-repo" class="text-input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-  <div class="field-row"><label>ファイル</label><input id="gh-path" class="text-input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-  <div class="field-row"><label>ブランチ</label><input id="gh-branch" class="text-input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-  <div class="field-row"><label>トークン</label><input id="gh-token" class="text-input" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></div>
-  <label class="check-row"><input id="gh-remember" type="checkbox"><span>トークンをこの端末に記憶する</span></label>
   <div class="btn-grid c2">
     <button id="btn-gh-save">GitHub に保存</button>
     <button id="btn-file-save">ファイルとして保存</button>
   </div>
-  <div class="btn-grid c2">
-    <button id="btn-gh-forget">トークンを消去</button>
-    <button id="btn-gh-defaults">保存先を既定に戻す</button>
-  </div>
   <div id="save-status" class="note"></div>
-  <details class="note">
-    <summary>トークンの作り方(最初の 1 回だけ)</summary>
-    1. GitHub にログインし、右上の自分のアイコン → <b>Settings</b> → いちばん下の <b>Developer settings</b> を開く。<br>
-    2. <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>。<br>
-    3. 名前と有効期限を入れる。<b>Repository access</b> は <b>Only select repositories</b> にして、保存先のリポジトリだけを選ぶ。<br>
-    4. <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b> を <b>Read and write</b> にする。ほかは変えない。<br>
-    5. <b>Generate token</b> を押し、表示された <b>github_pat_...</b> をコピーして、上の「トークン」欄に貼る。<br>
-    トークンは、そのリポジトリの中身を書き換えられる鍵です。人に見せないでください。「記憶する」にチェックしなければ、このページを閉じたときに消えます。
-  </details>
   <details class="note">
     <summary>ファイルで保存したときの入れ替え方</summary>
     1. 「ファイルとして保存」で <b>sets.txt</b> をダウンロードする。<br>
@@ -566,32 +397,41 @@
 <!-- ===== クエスト（オセロクエストの対局の記録） ===== -->
 <div id="page-quest" class="page">
   <select id="q-user"></select>
-  <div class="btn-grid c2">
-    <button id="btn-q-reload">読み直す</button>
-    <button id="btn-q-refresh">今すぐ更新を頼む</button>
+  <div class="btn-grid c1">
+    <button id="btn-q-refresh">更新</button>
   </div>
+  <div id="q-refresh-status" class="note"></div>
   <div id="q-profile" class="note"></div>
   <div id="q-status" class="note"></div>
   <div id="q-list" class="list-box"></div>
 
-  <div class="note"><b>ユーザー ID の登録</b>（5 つまで）</div>
+  <div class="group-title">ユーザー ID（5 つまで）</div>
   <div id="q-users" class="list-box"></div>
   <div class="field-row">
     <input id="q-add-id" class="text-input" type="text" placeholder="オセロクエストのユーザー ID" autocapitalize="off" autocomplete="off" spellcheck="false">
     <button id="btn-q-add" class="mini">登録</button>
   </div>
-  <div class="note"><b>対局を指定して取り込む</b>（アプリの対局画面で共有した URL か、対局の ID）</div>
+  <div id="q-add-status" class="note"></div>
+  <div class="group-title">対局を指定して取り込む</div>
   <div class="field-row">
     <input id="q-game" class="text-input" type="text" placeholder="対局の URL か ID" autocapitalize="off" autocomplete="off" spellcheck="false">
     <button id="btn-q-want" class="mini">取込</button>
   </div>
-  <div id="q-save-status" class="note"></div>
+  <div id="q-want-status" class="note"></div>
+  <details id="q-workflow-help" class="note">
+    <summary>取得プログラムの置き方（最初の 1 回だけ）</summary>
+    保存先のリポジトリで、<b>quest.yml</b> を <b>.github/workflows</b> フォルダへ移します。github.com の画面で行います。<br>
+    1. github.com で保存先のリポジトリを開き、ファイルの一覧から <b>quest.yml</b> を押す。<br>
+    2. 右上の鉛筆（<b>Edit this file</b>）を押す。<br>
+    3. 上のファイル名の欄を <b>.github/workflows/quest.yml</b> に書き換える（<b>/</b> を打つとフォルダになる）。<br>
+    4. <b>Commit changes</b> を押す。<br>
+    5. このタブで「更新」を押す。<br>
+    大会タブ用の <b>joa-events.yml</b> も、同じやり方で <b>.github/workflows/joa-events.yml</b> へ移します。
+  </details>
   <details class="note">
     <summary>このタブの仕組みと注意</summary>
-    登録・取り込み・「今すぐ更新を頼む」には GitHub のトークンが要ります。「編集」タブの「トークン」欄に入れてください（保存先のユーザー名とリポジトリも「編集」タブのものを使います）。<br>
-    取得するのは GitHub 上のプログラムです。1 時間に 1 回と、登録や取り込みを保存した直後に動きます。結果がこのページに出るまで 2〜3 分かかります。<br>
-    自動で記録できるのは、<b>取得のときに最後に打っていた 1 局だけ</b>です（続けて何局も打つと、間の対局は記録されません）。残したい対局は、URL か ID を指定して取り込みます。<br>
-    対局を押すと盤に棋譜が並びます。「暗記+」で、「編集」タブで選んでいるセットに暗記用の棋譜として加えます（保存は「編集」タブで行います）。<br>
+    対局を押すと盤に棋譜が並びます。「暗記+」で、「編集」タブで選んでいるセットに暗記用の棋譜として加えます（保存は「編集」タブ）。<br>
+    自動で記録できるのは、<b>取得のときに最後に打っていた 1 局だけ</b>です。取得は 1 時間に 1 回と、「更新」「登録」「取込」のときです。残したい対局は、アプリの対局画面で共有した URL か、対局の ID で取り込みます。<br>
     オセロクエストが公開している仕組みではないので、ある日から取得できなくなることがあります。取得した記録（相手の名前を含む）は、保存先のリポジトリで公開されます。
   </details>
 </div>
@@ -608,7 +448,55 @@
   <div class="note">出典: 一般社団法人 日本オセロ連盟「大会案内」。1 日 1 回取得した控えで、日時・会場・参加費だけを抜き出しています。申込方法や変更・中止は、必ず連盟のページで確かめてください。</div>
 </div>
 
+<!-- ===== 設定（設定フォルダ・GitHub・探索） ===== -->
+<div id="page-settings" class="page">
+  <div class="group-title">設定フォルダ</div>
+  <div id="folder-status" class="note"></div>
+  <div id="folder-buttons" class="btn-grid c2">
+    <button id="btn-folder-pick">フォルダを選ぶ</button>
+    <button id="btn-folder-off">接続を切る</button>
+  </div>
+
+  <div class="group-title">GitHub</div>
+  <div class="field-row"><label>ユーザー名</label><input id="gh-owner" class="text-input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+  <div class="field-row"><label>リポジトリ</label><input id="gh-repo" class="text-input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+  <div class="field-row"><label>ファイル</label><input id="gh-path" class="text-input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+  <div class="field-row"><label>ブランチ</label><input id="gh-branch" class="text-input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+  <div class="field-row"><label>トークン</label><input id="gh-token" class="text-input" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></div>
+  <div class="btn-grid c2">
+    <button id="btn-gh-forget">トークンを消去</button>
+    <button id="btn-gh-defaults">保存先を既定に戻す</button>
+  </div>
+  <div id="gh-status" class="note"></div>
+  <details class="note">
+    <summary>トークンの作り方(最初の 1 回だけ)</summary>
+    1. GitHub にログインし、右上の自分のアイコン → <b>Settings</b> → いちばん下の <b>Developer settings</b> を開く。<br>
+    2. <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>。<br>
+    3. 名前と有効期限を入れる。<b>Repository access</b> は <b>Only select repositories</b> にして、保存先のリポジトリだけを選ぶ。<br>
+    4. <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b> を <b>Read and write</b> にする。ほかは変えない。<br>
+    5. <b>Generate token</b> を押し、表示された <b>github_pat_...</b> をコピーして、上の「トークン」欄に貼る。<br>
+    トークンは、そのリポジトリの中身を書き換えられる鍵です。この端末のブラウザと、設定フォルダの <b>othello10-settings.json</b> に、そのままの文字で保存されます。人に見せないでください。
+  </details>
+
+  <div class="group-title">探索</div>
+  <div class="field-row"><label>MTD 閾値</label><input id="threshold-input" class="text-input num" type="number" value="18" min="0" max="60"><span>マス</span></div>
+  <div class="field-row"><label>読み深さ</label><input id="depth-input" class="text-input num" type="number" value="10" min="1" max="30"><span>手</span></div>
+</div>
+
+<!-- ===== 最初の 1 回: 設定フォルダを選ぶ ===== -->
+<div id="setup-card">
+  <div class="card">
+    <h2>設定フォルダ</h2>
+    <div class="note">設定と GitHub のトークンを <b>othello10-settings.json</b> として保存するフォルダを選びます。</div>
+    <div class="btn-grid c2">
+      <button id="btn-setup-pick" class="on">フォルダを選ぶ</button>
+      <button id="btn-setup-later">あとで</button>
+    </div>
+  </div>
+</div>
+
 <div id="footer">
+  OTHELLO CYBER<br>
   <span id="book-status"></span><br>
   定石 book とうみがめ数は Egaroucid (https://github.com/Nyanyan/Egaroucid) の book から作成したもので、GPL-3.0 で配布します。定石名の石差も同ソフトの値。<br>
   変換プログラムとライセンス: https://github.com/chosurenderrrr/OthelloPages (NOTICE-Othello10-book.md)
@@ -121644,9 +121532,9 @@ function render() {
   }
 
   const [blackCnt, whiteCnt] = calcStones();
-  const endStr = legal === 0n && gameOver() ? '\n☁ゲーム終了☁' : '';
-  $('indicator').textContent =
-    `⬛${blackCnt}  ⬜${whiteCnt}  ${_turn ? '⬜白番' : '⬛黒番'}  ${_index}手目${endStr}`;
+  // 盤の上はこの 1 行だけ。行が増えると盤が動くので、終局も同じ行の中に出す
+  const turnStr = legal === 0n && gameOver() ? 'ゲーム終了' : (_turn ? '⬜白番' : '⬛黒番');
+  $('indicator').textContent = `⬛${blackCnt}  ⬜${whiteCnt}  ${turnStr}  ${_index}手目`;
   $('kihu-display').textContent = _kihuCur || '(なし)';
   $('opening-line').textContent = _mode === 'free' ? _openingText : '';
   renderCands();
@@ -122063,13 +121951,21 @@ $('btn-reset').addEventListener('click', () => {
   refresh();
 });
 
-$('btn-eval').addEventListener('click', () => {
-  _evalOn = !_evalOn;
-  const btn = $('btn-eval');
-  btn.textContent = _evalOn ? 'EVAL ON' : 'EVAL OFF';
-  btn.classList.toggle('on', _evalOn);
+function showEvalButtons() {
+  $('btn-eval').textContent = _evalOn ? 'EVAL ON' : 'EVAL OFF';
+  $('btn-eval').classList.toggle('on', _evalOn);
+  $('btn-bound').textContent = _boundOnly ? '上限のみ ON' : '上限のみ OFF';
+  $('btn-bound').classList.toggle('on', _boundOnly);
+}
+function evalSwitched() {
+  showEvalButtons();
   if (!_evalOn && !needReply()) { cancelEval(); _evalScores = new Map(); setEvalStatus(''); render(); }
   else triggerEval();
+}
+$('btn-eval').addEventListener('click', () => {
+  _evalOn = !_evalOn;
+  store.set(EVAL_KEY, _evalOn ? '1' : '0');
+  evalSwitched();
 });
 
 // 戻る前に、いまの棋譜を「進む」用に覚えておく
@@ -122112,10 +122008,27 @@ $('btn-next').addEventListener('click', () => stepForward(1));
 $('btn-next5').addEventListener('click', () => stepForward(5));
 
 const KIHU_SAVE_KEY = 'othello_kihu_save';
+// 設定フォルダの othello10-settings.json に書き出す項目（ファイルの中の名前 → ブラウザの中の控えのキー）
+const SETTING_KEYS = {
+  gh: 'o10_gh', token: 'o10_gh_token', listUrl: 'o10_list_url', questUser: 'o10_quest_user', eventBlock: 'o10_ev_block',
+  kifuSave: KIHU_SAVE_KEY, threshold: 'o10_threshold', depth: 'o10_depth', evalOn: 'o10_eval', boundOnly: 'o10_bound', memoTest: 'o10_memo_test',
+};
+const SETTING_KEY_SET = new Set(Object.values(SETTING_KEYS));
+const TH_KEY = SETTING_KEYS.threshold, DEPTH_KEY = SETTING_KEYS.depth, EVAL_KEY = SETTING_KEYS.evalOn,
+      BOUND_KEY = SETTING_KEYS.boundOnly, MEMO_KEY = SETTING_KEYS.memoTest;
+// ブラウザの中の控え。設定の項目が変わったら、設定フォルダのファイルも書き直す
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch (_) { return null; } },
-  set(key, value) { try { localStorage.setItem(key, value); } catch (_) {} },
-  del(key) { try { localStorage.removeItem(key); } catch (_) {} },
+  set(key, value) {
+    if (this.get(key) === String(value)) return;
+    try { localStorage.setItem(key, value); } catch (_) {}
+    if (SETTING_KEY_SET.has(key)) folderChanged();
+  },
+  del(key) {
+    if (this.get(key) === null) return;
+    try { localStorage.removeItem(key); } catch (_) {}
+    if (SETTING_KEY_SET.has(key)) folderChanged();
+  },
 };
 
 $('btn-save').addEventListener('click', () => {
@@ -122190,14 +122103,13 @@ $('btn-display-copy').addEventListener('click', () => {
 // 閾値・読み深さを変えたら、実行中の計算を中断して再計算
 $('btn-bound').addEventListener('click', () => {
   _boundOnly = !_boundOnly;
-  const btn = $('btn-bound');
-  btn.textContent = _boundOnly ? '上限のみ ON' : '上限のみ OFF';
-  btn.classList.toggle('on', _boundOnly);
+  store.set(BOUND_KEY, _boundOnly ? '1' : '0');
+  showEvalButtons();
   if (_evalOn) triggerEval();
 });
 
-$('threshold-input').addEventListener('change', () => { if (_evalOn) triggerEval(); });
-$('depth-input').addEventListener('change', () => { if (_evalOn) triggerEval(); });
+$('threshold-input').addEventListener('change', () => { store.set(TH_KEY, String(getThreshold())); if (_evalOn) triggerEval(); });
+$('depth-input').addEventListener('change', () => { store.set(DEPTH_KEY, String(getDepth())); if (_evalOn) triggerEval(); });
 
 // 一時的な案内を出す（評価の進行表示を上書きしないよう、評価中は出さない）
 function showStatus(msg) {
@@ -122213,7 +122125,7 @@ let _tab = 'game';
 function showTab(name) {
   _tab = name;
   for (const b of $('tabs').children) b.classList.toggle('on', b.dataset.tab === name);
-  for (const p of ['game', 'tsume', 'memo', 'edit', 'quest', 'events']) $('page-' + p).classList.toggle('on', p === name);
+  for (const p of ['game', 'tsume', 'memo', 'edit', 'quest', 'events', 'settings']) $('page-' + p).classList.toggle('on', p === name);
   $('loader').classList.toggle('on', name === 'tsume' || name === 'memo' || name === 'edit');
   // 「対局」タブは通常対局のこと: 開くと、詰めオセロや暗記の途中でも通常対局に戻る（ワールドと同じ）
   if (name === 'game') leaveMode();
@@ -122353,6 +122265,7 @@ function showMemoMode() {
 }
 $('btn-memo-mode').addEventListener('click', () => {
   _memoTest = !_memoTest;
+  store.set(MEMO_KEY, _memoTest ? '1' : '0');
   showMemoMode();
   if (_mode === 'memo') restartCurrent();     // 切り替えたら 1 手目から
   else updateBanner();
@@ -122530,7 +122443,18 @@ $('btn-add-tsume').addEventListener('click', () => {
 const GH_DEFAULTS = { owner: 'chosurenderrrr', repo: 'OthelloPages', path: 'docs/tsume/sets.txt', branch: 'main' };
 const GH_KEY = 'o10_gh', GH_TOKEN_KEY = 'o10_gh_token';
 
-function setSaveStatus(text) { $('save-status').textContent = text; }
+// 案内を出す。kind は ''（ふつう）/ 'ok' / 'busy' / 'err'。action = { label, run } があれば、押せるボタンを付ける
+function note(box, text, kind, action) {
+  box.textContent = text || '';
+  box.className = 'note' + (kind ? ' ' + kind : '');
+  if (!text || !action) return;
+  const b = el('button', '', action.label);
+  b.addEventListener('click', action.run);
+  box.appendChild(b);
+}
+const TO_SETTINGS = { label: '設定を開く', run: () => { showTab('settings'); window.scrollTo(0, 0); } };
+function setSaveStatus(text, kind, action) { note($('save-status'), text, kind, action); }
+function setGhStatus(text, kind) { note($('gh-status'), text, kind); }
 function fillGh(v) { for (const k of ['owner', 'repo', 'path', 'branch']) $('gh-' + k).value = v[k] || ''; }
 function readGh() {
   const v = {};
@@ -122547,20 +122471,20 @@ function utf8ToBase64(text) {
 
 $('btn-gh-save').addEventListener('click', async () => {
   const gh = readGh();
-  if (!gh.path) { setSaveStatus('保存先をすべて入れてください'); return; }
+  if (!gh.path) { setSaveStatus('保存先のファイルが入っていません', 'err', TO_SETTINGS); return; }
   const ctx = ghContext(setSaveStatus);
   if (!ctx) return;
   store.set(GH_KEY, JSON.stringify(gh));
-  setSaveStatus('保存中…');
+  setSaveStatus('保存中…', 'busy');
   try {
     // いまあるファイルの版（sha）を調べる。なければ新しく作る
     const cur = await ghRead(ctx, gh.path);
     await ghWrite(ctx, gh.path, serializeList(_lib.model), cur.sha, 'Update ' + gh.path + ' (Othello10)');
     _libDirty = false;
-    setSaveStatus(`保存しました  ${gh.owner}/${gh.repo}/${gh.path}\n1〜2 分で公開の URL に反映されます。ワールドでも、もう一度読み込んでください`);
+    setSaveStatus(`保存しました  ${gh.owner}/${gh.repo}/${gh.path}\n1〜2 分で公開の URL に反映されます。ワールドでも、もう一度読み込んでください`, 'ok');
     setEditStatus('');
   } catch (e) {
-    setSaveStatus('保存できませんでした: ' + e.message + ghHint(e));
+    setSaveStatus('保存できませんでした: ' + e.message + ghHint(e), 'err');
   }
 });
 
@@ -122579,27 +122503,31 @@ $('btn-file-save').addEventListener('click', () => {
 $('btn-gh-forget').addEventListener('click', () => {
   store.del(GH_TOKEN_KEY);
   $('gh-token').value = '';
-  $('gh-remember').checked = false;
-  setSaveStatus('トークンを消去しました');
+  setGhStatus('トークンを消去しました');
 });
-$('btn-gh-defaults').addEventListener('click', () => { fillGh(GH_DEFAULTS); store.del(GH_KEY); setSaveStatus('保存先を既定に戻しました'); });
-$('gh-remember').addEventListener('change', () => {
-  // チェックを外したら、記憶していたものも消す
-  if (!$('gh-remember').checked) store.del(GH_TOKEN_KEY);
+$('btn-gh-defaults').addEventListener('click', () => { fillGh(GH_DEFAULTS); store.del(GH_KEY); setGhStatus('保存先を既定に戻しました'); });
+// 入れたものは、その場で覚える（設定フォルダにも書く）
+$('gh-token').addEventListener('change', () => {
+  const token = $('gh-token').value.trim();
+  if (token) store.set(GH_TOKEN_KEY, token); else store.del(GH_TOKEN_KEY);
+  setGhStatus(token ? 'トークンを保存しました' : '', 'ok');
 });
+for (const k of ['owner', 'repo', 'path', 'branch']) {
+  $('gh-' + k).addEventListener('change', () => store.set(GH_KEY, JSON.stringify(readGh())));
+}
 
 /* ============================================================
    公開している場所（GitHub Pages）と、GitHub への書き込み
    ============================================================ */
 const PAGES_BASE = 'https://chosurenderrrr.github.io/OthelloPages/';
 
-// 「編集」タブの保存先とトークン。足りなければ null を返し、理由を say に出す
+// 「設定」タブの保存先とトークン。足りなければ null を返し、理由を say に出す（「設定を開く」のボタン付き）
 function ghContext(say) {
   const gh = readGh();
   const token = $('gh-token').value.trim();
-  if (!gh.owner || !gh.repo || !gh.branch) { say('「編集」タブの保存先（ユーザー名・リポジトリ・ブランチ）を入れてください'); return null; }
-  if (!token) { say('GitHub のトークンが要ります。「編集」タブの「トークン」欄に入れてください'); return null; }
-  if ($('gh-remember').checked) store.set(GH_TOKEN_KEY, token); else store.del(GH_TOKEN_KEY);
+  if (!gh.owner || !gh.repo || !gh.branch) { say('GitHub の保存先（ユーザー名・リポジトリ・ブランチ）が入っていません', 'err', TO_SETTINGS); return null; }
+  if (!token) { say('GitHub のトークンが入っていません', 'err', TO_SETTINGS); return null; }
+  store.set(GH_TOKEN_KEY, token);
   return { gh, token };
 }
 
@@ -122629,12 +122557,14 @@ async function ghRead(ctx, path) {
   return { sha: j.sha, text: typeof j.content === 'string' ? base64ToUtf8(j.content) : null };
 }
 
-// ファイルを書く（sha は、いまある版。新しく作るときは undefined）
+// ファイルを書く（sha は、いまある版。新しく作るときは undefined）。できたコミットの sha を返す
 async function ghWrite(ctx, path, text, sha, message) {
   const body = { message, content: utf8ToBase64(text), branch: ctx.gh.branch };
   if (sha) body.sha = sha;
   const res = await fetch(ghApi(ctx.gh, path), { method: 'PUT', headers: { ...ghHeaders(ctx.token), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!res.ok) throw await ghFail(res);
+  const j = await res.json().catch(() => ({}));
+  return j && j.commit ? j.commit.sha : undefined;     // この書き込みのコミット
 }
 
 function ghHint(e) {
@@ -122761,7 +122691,8 @@ let _qAsked = false;
 let _qConf = null;         // { users, want }（最後に保存した、または読み取った内容）
 
 function setQStatus(text) { $('q-status').textContent = text; }
-function setQSave(text) { $('q-save-status').textContent = text; }
+// 「更新」「登録」「取込」の結果は、押したボタンのすぐ下に出す（where = 'refresh' / 'add' / 'want'）
+function qNote(where, text, kind, action) { note($('q-' + where + '-status'), text, kind, action); }
 
 function useQuest(data) {
   if (!data || !Array.isArray(data.games)) throw new Error('形式が違います');
@@ -122891,61 +122822,135 @@ function questToMemo(g) {
   setQStatus(`セット「${set.name || '(名前なし)'}」に加えました。保存は「編集」タブで行います`);
 }
 
-// 登録の内容を読み、change で書き換えて保存する。保存するとすぐに取得のプログラムが動く
-async function questSave(change, done) {
-  const ctx = ghContext(setQSave);
-  if (!ctx) return;
-  setQSave('保存中…');
+const QUEST_DATA = 'docs/quest/data.json';                 // 取得のプログラムが書く記録
+const QUEST_WORKFLOW = '.github/workflows/quest.yml';      // 取得のプログラムを動かすもの
+const QUEST_WAIT_MS = 180000, QUEST_POLL_MS = 5000;
+let _qBusy = false;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// 登録の内容を読み、change で書き換えて保存する。保存すると取得のプログラムが動くので、
+// 終わるのを待って、新しい記録を出すところまでを 1 回で行う。保存できたら true
+async function questSave(where, change, done) {
+  if (_qBusy) return false;
+  const say = (text, kind, action) => qNote(where, text, kind, action);
+  for (const w of ['refresh', 'add', 'want']) qNote(w, '');
+  const ctx = ghContext(say);
+  if (!ctx) return false;
+  _qBusy = true;
   try {
-    const cur = await ghRead(ctx, QUEST_CONF);
-    let conf = {};
-    try { conf = cur.text ? JSON.parse(cur.text) : {}; } catch (_) { conf = {}; }
-    const next = {
-      users: (Array.isArray(conf.users) ? conf.users : []).filter((u) => typeof u === 'string'),
-      want: (Array.isArray(conf.want) ? conf.want : []).filter((u) => typeof u === 'string'),
-    };
-    const problem = change(next);
-    if (problem) { setQSave(problem); return; }
-    next.want = next.want.slice(-QUEST_MAX_WANT);
-    next.refresh = new Date().toISOString();
-    await ghWrite(ctx, QUEST_CONF, JSON.stringify(next, null, 1) + '\n', cur.sha, 'Update ' + QUEST_CONF + ' (Othello10)');
-    _qConf = next;
-    renderQuest();
-    setQSave(done + '  2〜3 分たったら「読み直す」を押してください');
-  } catch (e) {
-    setQSave('保存できませんでした: ' + e.message + ghHint(e));
+    say('保存中…', 'busy');
+    let commit;
+    try {
+      const cur = await ghRead(ctx, QUEST_CONF);
+      let conf = {};
+      try { conf = cur.text ? JSON.parse(cur.text) : {}; } catch (_) { conf = {}; }
+      const next = {
+        users: (Array.isArray(conf.users) ? conf.users : []).filter((u) => typeof u === 'string'),
+        want: (Array.isArray(conf.want) ? conf.want : []).filter((u) => typeof u === 'string'),
+      };
+      const problem = change(next);
+      if (problem) { say(problem, 'err'); return false; }
+      next.want = next.want.slice(-QUEST_MAX_WANT);
+      next.refresh = new Date().toISOString();
+      commit = await ghWrite(ctx, QUEST_CONF, JSON.stringify(next, null, 1) + '\n', cur.sha, 'Update ' + QUEST_CONF + ' (Othello10)');
+      _qConf = next;
+      renderQuest();
+    } catch (e) {
+      say('保存できませんでした: ' + e.message + ghHint(e), 'err');
+      return false;
+    }
+    try { await questWait(ctx, commit, say, done); }
+    catch (e) { say(`${done}取得が終わったかを確かめられませんでした: ${e.message}`, 'err'); }
+    return true;
+  } finally {
+    _qBusy = false;
   }
 }
 
-$('btn-q-add').addEventListener('click', () => {
+// 保存のあと: 取得のプログラムが終わるのを待って、記録を読み直す
+async function questWait(ctx, commit, say, done) {
+  const wf = await ghRead(ctx, QUEST_WORKFLOW);
+  if (!wf.sha) {
+    $('q-workflow-help').classList.add('on');
+    $('q-workflow-help').open = true;
+    say(`${done}取得プログラムが ${QUEST_WORKFLOW} に置かれていないので、対局は取得されません。下の「取得プログラムの置き方」の手順を 1 回だけ行ってください`, 'err');
+    return;
+  }
+  $('q-workflow-help').classList.remove('on');
+  const t0 = Date.now();
+  let run = null;
+  while (Date.now() - t0 < QUEST_WAIT_MS) {
+    say(`${done}${run ? '取得中' : '起動中'}… ${Math.round((Date.now() - t0) / 1000)} 秒`, 'busy');
+    await sleep(QUEST_POLL_MS);
+    run = (await questRun(ctx, commit, t0)) || run;
+    if (run && run.status === 'completed') break;
+  }
+  if (!run || run.status !== 'completed') { say(`${done}まだ終わっていません。少し待って、もう一度「更新」を押してください`, 'err'); return; }
+  if (run.conclusion === 'cancelled') { say(`${done}別の更新と重なりました。もう一度「更新」を押してください`, 'err'); return; }
+  if (run.conclusion !== 'success') { say(`${done}取得に失敗しました（${run.conclusion}）。オセロクエストに繋がらなかったか、仕組みが変わった可能性があります`, 'err'); return; }
+  // 公開のページに反映されるのを待たずに、リポジトリから直接読む
+  const data = await ghRead(ctx, QUEST_DATA);
+  if (data.text) {
+    useQuest(JSON.parse(data.text));
+    store.set(Q_KEY, data.text);
+    renderQuest();
+  } else {
+    await loadQuest();
+  }
+  say(`${done}更新しました`, 'ok');
+}
+
+// この保存で動いた取得のプログラムの実行（まだ始まっていなければ null）
+async function questRun(ctx, commit, since) {
+  const enc = encodeURIComponent;
+  const url = `https://api.github.com/repos/${enc(ctx.gh.owner)}/${enc(ctx.gh.repo)}/actions/runs?event=push&per_page=20` + (commit ? `&head_sha=${enc(commit)}` : '');
+  let res = await fetch(url, { headers: ghHeaders(ctx.token), cache: 'no-store' });
+  // トークンに Actions の権限がなくても、公開のリポジトリなら名乗らずに読める
+  if (res.status === 401 || res.status === 403 || res.status === 404) res = await fetch(url, { headers: { 'Accept': 'application/vnd.github+json' }, cache: 'no-store' });
+  if (!res.ok) throw await ghFail(res);
+  const runs = (await res.json()).workflow_runs;
+  return (Array.isArray(runs) ? runs : []).find((r) => r && typeof r.path === 'string' && r.path.split('@')[0] === QUEST_WORKFLOW
+    && (commit || new Date(r.created_at).getTime() >= since - 60000)) || null;
+}
+
+$('btn-q-add').addEventListener('click', async () => {
   const id = $('q-add-id').value.trim().toLowerCase();
-  if (!/^[0-9a-z_:]{3,15}$/.test(id)) { setQSave('ユーザー ID は、半角の英数字と _ で 3〜15 文字です'); return; }
-  questSave((c) => {
+  if (!/^[0-9a-z_:]{3,15}$/.test(id)) { qNote('add', 'ユーザー ID は、半角の英数字と _ で 3〜15 文字です', 'err'); return; }
+  const saved = await questSave('add', (c) => {
     if (c.users.includes(id)) return 'もう登録してあります';
     if (c.users.length >= QUEST_MAX_USERS) return `登録できるのは ${QUEST_MAX_USERS} つまでです。先にどれかを消してください`;
     c.users.push(id);
     return '';
-  }, `${id} を登録しました。`).then(() => { if (_qConf && _qConf.users.includes(id)) $('q-add-id').value = ''; });
+  }, `${id} を登録しました。`);
+  if (saved) $('q-add-id').value = '';
 });
 
 function questRemoveUser(id) {
   if (!confirm(`${id} の登録を消しますか？（記録した対局は残ります）`)) return;
-  questSave((c) => { c.users = c.users.filter((u) => u !== id); return ''; }, `${id} の登録を消しました。`);
+  questSave('add', (c) => { c.users = c.users.filter((u) => u !== id); return ''; }, `${id} の登録を消しました。`);
 }
 
-$('btn-q-want').addEventListener('click', () => {
+$('btn-q-want').addEventListener('click', async () => {
   // 「…/game/xxxxxxxx」の形の URL か、ID そのもの
   const text = $('q-game').value.trim();
   const m = text.match(/game\/([0-9a-z]{6,24})/i) || text.match(/^([0-9a-z]{6,24})$/i);
-  if (!m) { setQSave('対局の URL か ID を入れてください'); return; }
+  if (!m) { qNote('want', '対局の URL か ID を入れてください', 'err'); return; }
   const id = m[1].toLowerCase();
-  if (_quest && _quest.games.some((g) => g && g.id === id)) { setQSave('その対局は、もう記録してあります'); return; }
-  questSave((c) => { c.want = c.want.filter((w) => w !== id); c.want.push(id); return ''; }, '取り込みを頼みました。')
-    .then(() => { if (_qConf && _qConf.want.includes(id)) $('q-game').value = ''; });
+  if (_quest && _quest.games.some((g) => g && g.id === id)) { qNote('want', 'その対局は、もう記録してあります'); return; }
+  const saved = await questSave('want', (c) => { c.want = c.want.filter((w) => w !== id); c.want.push(id); return ''; }, '取り込みを頼みました。');
+  if (saved) $('q-game').value = '';
 });
 
-$('btn-q-refresh').addEventListener('click', () => questSave(() => '', '更新を頼みました。'));
-$('btn-q-reload').addEventListener('click', () => loadQuest());
+$('btn-q-refresh').addEventListener('click', async () => {
+  if (_qBusy) return;
+  if (!$('gh-token').value.trim()) {
+    // トークンがなければ、公開されている記録を読み直すだけ
+    await loadQuest();
+    qNote('refresh', '公開されている記録を読み直しました。新しく取得するには、GitHub のトークンが要ります', '', TO_SETTINGS);
+    return;
+  }
+  questSave('refresh', () => '', '');
+});
 $('q-user').addEventListener('change', () => { store.set(Q_USER_KEY, $('q-user').value); renderQuest(); });
 
 // 前回の控えを、通信なしで出せるようにしておく
@@ -122986,16 +122991,182 @@ async function loadBook() {
 }
 
 /* ============================================================
+   設定（ブラウザの中の控えと、設定フォルダの othello10-settings.json）
+   ============================================================ */
+const SETTINGS_FILE = 'othello10-settings.json';
+const SETUP_KEY = 'o10_setup_done';        // 最初の案内を済ませたか（この端末だけの話なので、ファイルには書かない）
+const FOLDER_OK = typeof window.showDirectoryPicker === 'function';
+let _dir = null;            // 接続している設定フォルダ
+let _dirWaiting = null;     // 前回のフォルダ。使うには、ボタンを押して許可し直す必要がある
+let _applying = false;      // フォルダから読んだ内容を控えに写している間（書き戻さない）
+let _folderTimer = 0;
+let _folderQueue = Promise.resolve();
+let _started = false;
+
+function setFolderStatus(text, kind, action) { note($('folder-status'), text, kind, action); }
+
+// 控えの内容を画面に反映する（起動のときと、設定フォルダから読んだとき）
+function applySettings() {
+  _kihuSave = store.get(KIHU_SAVE_KEY) || '';
+  $('list-url').value = store.get(LIST_URL_KEY) || DEFAULT_LIST_URL;
+  try { fillGh({ ...GH_DEFAULTS, ...JSON.parse(store.get(GH_KEY) || '{}') }); } catch (_) { fillGh(GH_DEFAULTS); }
+  $('gh-token').value = store.get(GH_TOKEN_KEY) || '';
+  const th = parseInt(store.get(TH_KEY), 10), depth = parseInt(store.get(DEPTH_KEY), 10);
+  $('threshold-input').value = Number.isNaN(th) ? DEFAULT_THRESHOLD : th;
+  $('depth-input').value = Number.isNaN(depth) ? 10 : depth;
+  _memoTest = store.get(MEMO_KEY) === '1';
+  showMemoMode();
+  _boundOnly = store.get(BOUND_KEY) === '1';
+  const evalWas = _evalOn;
+  _evalOn = store.get(EVAL_KEY) === '1';
+  showEvalButtons();
+  // 選んでいたユーザーとブロックは、次に描くときに控えから取り直す
+  clearBox($('q-user')); clearBox($('ev-block'));
+  if (!_started) return;
+  updateBanner();
+  if (_tab === 'quest') renderQuest();
+  if (_tab === 'events') renderEvents();
+  if (_evalOn || evalWas) evalSwitched();
+}
+
+// フォルダの場所は IndexedDB に覚える（localStorage には入れられない）
+function dirStore(mode, fn) {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') { reject(new Error('IndexedDB がありません')); return; }
+    const open = indexedDB.open('o10', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('kv');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('kv', mode);
+      const req = fn(tx.objectStore('kv'));
+      tx.oncomplete = () => { db.close(); resolve(req ? req.result : undefined); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+
+function settingsSnapshot() {
+  const settings = {};
+  for (const [name, key] of Object.entries(SETTING_KEYS)) settings[name] = store.get(key);
+  return { app: 'Othello10', version: 1, saved: new Date().toISOString(), settings };
+}
+
+function showFolder() {
+  $('folder-bar').classList.toggle('on', !!_dirWaiting);
+  $('btn-folder-off').disabled = !_dir && !_dirWaiting;
+  if (!FOLDER_OK) return;
+  if (_dir) setFolderStatus(`接続中: ${_dir.name} / ${SETTINGS_FILE}`, 'ok');
+  else if (_dirWaiting) setFolderStatus(`「${_dirWaiting.name}」に接続していません`, 'err', { label: '接続する', run: reconnectFolder });
+  else setFolderStatus('フォルダを選んでいません。設定は、このブラウザの中だけに保存しています');
+}
+
+function writeFolder() {
+  _folderQueue = _folderQueue.then(async () => {
+    if (!_dir) return;
+    try {
+      const file = await _dir.getFileHandle(SETTINGS_FILE, { create: true });
+      const w = await file.createWritable();
+      await w.write(JSON.stringify(settingsSnapshot(), null, 1) + '\n');
+      await w.close();
+      showFolder();
+    } catch (e) {
+      setFolderStatus('設定フォルダに書けませんでした: ' + e.message, 'err');
+    }
+  });
+  return _folderQueue;
+}
+
+// 設定の項目が変わった（store から呼ばれる）
+function folderChanged() {
+  if (!_dir || _applying) return;
+  clearTimeout(_folderTimer);
+  _folderTimer = setTimeout(writeFolder, 300);
+}
+
+// フォルダにつなぐ。ファイルがあればそれを正として読み込み、なければ今の設定を書き出す
+async function connectFolder(dir) {
+  let saved = null;
+  try {
+    const file = await dir.getFileHandle(SETTINGS_FILE);
+    const j = JSON.parse(await (await file.getFile()).text());
+    if (!j || typeof j.settings !== 'object' || j.settings === null) throw new Error('形式が違います');
+    saved = j.settings;
+  } catch (e) {
+    if (!e || e.name !== 'NotFoundError') {
+      // 読めないファイルを上書きしてしまわないよう、つながない
+      setFolderStatus(`${SETTINGS_FILE} を読めませんでした: ${e.message}`, 'err');
+      return false;
+    }
+  }
+  _dir = dir; _dirWaiting = null;
+  if (saved) {
+    _applying = true;
+    try {
+      for (const [name, key] of Object.entries(SETTING_KEYS)) {
+        if (typeof saved[name] === 'string') store.set(key, saved[name]);
+        else if (saved[name] === null) store.del(key);
+      }
+    } finally { _applying = false; }
+    applySettings();
+    showFolder();
+  } else {
+    await writeFolder();
+  }
+  return true;
+}
+
+async function pickFolder() {
+  let dir;
+  try { dir = await window.showDirectoryPicker({ id: 'o10-settings', mode: 'readwrite' }); }
+  catch (e) { if (!e || e.name !== 'AbortError') setFolderStatus('フォルダを選べませんでした: ' + e.message, 'err'); return; }
+  if (!(await connectFolder(dir))) return;
+  store.set(SETUP_KEY, '1');
+  dirStore('readwrite', (s) => s.put(dir, 'dir')).catch(() => {});
+}
+
+async function reconnectFolder() {
+  if (!_dirWaiting) return;
+  try {
+    if ((await _dirWaiting.requestPermission({ mode: 'readwrite' })) === 'granted') await connectFolder(_dirWaiting);
+  } catch (e) {
+    setFolderStatus('接続できませんでした: ' + e.message, 'err');
+  }
+}
+
+async function startFolder() {
+  if (!FOLDER_OK) {
+    $('folder-buttons').style.display = 'none';
+    setFolderStatus('このブラウザはフォルダを選べません。設定は、このブラウザの中に保存しています');
+    return;
+  }
+  let dir = null;
+  try { dir = await dirStore('readonly', (s) => s.get('dir')); } catch (_) {}
+  if (!dir) {
+    showFolder();
+    if (!store.get(SETUP_KEY)) $('setup-card').classList.add('on');
+    return;
+  }
+  let permission = 'prompt';
+  try { permission = await dir.queryPermission({ mode: 'readwrite' }); } catch (_) {}
+  if (permission === 'granted') await connectFolder(dir);
+  else { _dirWaiting = dir; showFolder(); }
+}
+
+$('btn-folder-pick').addEventListener('click', pickFolder);
+$('btn-folder-reconnect').addEventListener('click', reconnectFolder);
+$('btn-folder-off').addEventListener('click', () => {
+  _dir = null; _dirWaiting = null;
+  dirStore('readwrite', (s) => s.delete('dir')).catch(() => {});
+  showFolder();
+});
+$('btn-setup-pick').addEventListener('click', () => { $('setup-card').classList.remove('on'); pickFolder(); });
+$('btn-setup-later').addEventListener('click', () => { $('setup-card').classList.remove('on'); store.set(SETUP_KEY, '1'); });
+
+/* ============================================================
    起動
    ============================================================ */
-// 保存済み棋譜をメモリに復元（ページを再読み込みしても LOAD できるように）
-_kihuSave = store.get(KIHU_SAVE_KEY) || '';
-
-$('list-url').value = store.get(LIST_URL_KEY) || DEFAULT_LIST_URL;
-try { fillGh({ ...GH_DEFAULTS, ...JSON.parse(store.get(GH_KEY) || '{}') }); } catch (_) { fillGh(GH_DEFAULTS); }
-const savedToken = store.get(GH_TOKEN_KEY);
-if (savedToken) { $('gh-token').value = savedToken; $('gh-remember').checked = true; }
-showMemoMode();
+applySettings();
 
 // 最後に読み込んだリストを、通信なしで使えるようにする
 const savedLib = store.get(LIB_TEXT_KEY);
@@ -123011,7 +123182,10 @@ gameInit();
 computeOpenings();
 resizeCanvas();
 updateBanner();
+_started = true;
+if (_evalOn) triggerEval();
 loadBook();
+startFolder();
 
 // 公開している場所から開いたときは、通信なしでも開けるように控えを取る（sw.js があるときだけ）
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
