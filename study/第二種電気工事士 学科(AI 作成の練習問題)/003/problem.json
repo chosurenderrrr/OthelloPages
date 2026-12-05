@@ -1,0 +1,17 @@
+{
+  "questions": [
+    {
+      "type": "text",
+      "content": "100 V で 5 A の電流が流れる電熱器の消費電力は何 W ですか?"
+    }
+  ],
+  "corrects": [
+    "500 W"
+  ],
+  "wrongs": [
+    "20 W",
+    "105 W",
+    "2,500 W"
+  ],
+  "explanation": "電力 P = V × I より、100 × 5 = 500 W です。"
+}

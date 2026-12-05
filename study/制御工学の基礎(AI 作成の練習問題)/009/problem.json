@@ -1,0 +1,17 @@
+{
+  "questions": [
+    {
+      "type": "text",
+      "content": "伝達関数 G1(s) と G2(s) を直列につないだときの、全体の伝達関数はどれですか?"
+    }
+  ],
+  "corrects": [
+    "G1(s) × G2(s)"
+  ],
+  "wrongs": [
+    "G1(s) + G2(s)",
+    "G1(s) ÷ G2(s)",
+    "G1(s) ÷ (1 + G2(s))"
+  ],
+  "explanation": "直列結合は積 G1 G2、並列結合は和 G1 + G2 です。"
+}

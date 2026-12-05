@@ -1,0 +1,17 @@
+{
+  "questions": [
+    {
+      "type": "text",
+      "content": "e^(-a t) のラプラス変換はどれですか?"
+    }
+  ],
+  "corrects": [
+    "1 / (s + a)"
+  ],
+  "wrongs": [
+    "1 / (s - a)",
+    "a / s",
+    "s / (s + a)"
+  ],
+  "explanation": "e^(-a t) のラプラス変換は 1/(s + a) です。"
+}

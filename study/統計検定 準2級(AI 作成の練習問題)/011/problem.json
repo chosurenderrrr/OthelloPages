@@ -1,0 +1,17 @@
+{
+  "questions": [
+    {
+      "type": "text",
+      "content": "事象 A と B が独立であることを表す式はどれですか?"
+    }
+  ],
+  "corrects": [
+    "P(A かつ B) = P(A) × P(B)"
+  ],
+  "wrongs": [
+    "P(A かつ B) = P(A) + P(B)",
+    "P(A かつ B) = 0",
+    "P(A または B) = P(A) × P(B)"
+  ],
+  "explanation": "独立とは P(A かつ B) = P(A) × P(B) が成り立つことです。P(A かつ B) = 0 は排反で、独立とは別の性質です。"
+}

@@ -1,0 +1,17 @@
+{
+  "questions": [
+    {
+      "type": "text",
+      "content": "消費電力 1 kW の電熱器を 2 時間使いました。電力量は何 kW·h ですか?"
+    }
+  ],
+  "corrects": [
+    "2 kW·h"
+  ],
+  "wrongs": [
+    "0.5 kW·h",
+    "1 kW·h",
+    "120 kW·h"
+  ],
+  "explanation": "電力量 = 電力 × 時間 より、1 kW × 2 h = 2 kW·h です。"
+}
