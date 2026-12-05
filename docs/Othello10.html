@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.github.io https://gist.githubusercontent.com https://api.github.com;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.github.io https://gist.githubusercontent.com https://raw.githubusercontent.com https://api.github.com;">
   <meta name="theme-color" content="#04040f">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -99,7 +99,8 @@
       width: 100%; max-width: var(--col); min-height: 22px; padding: 0 12px;
       font-size: 13px; text-align: center; color: var(--dim);
     }
-    #folder-bar { display: none; }
+    #folder-bar, #btn-setup-connect { display: none; }
+    #btn-setup-connect.on { display: block; }
     #folder-bar.on { display: grid; }
     #tsume-banner {
       display: none;
@@ -181,6 +182,15 @@
       -webkit-user-select: text; user-select: text; cursor: text;
     }
 
+    .kifu-rest { color: rgba(166,220,205,0.5); }
+    #var-row {
+      display: none; align-items: center; gap: 8px; width: calc(100% - 16px); margin: 0 8px; padding: 4px 4px 4px 12px;
+      font-size: 14px; color: #ffc4ff; background: rgba(255,0,255,0.1);
+      border: 1px solid rgba(255,107,255,0.55); border-radius: 6px;
+    }
+    #var-row.on { display: flex; }
+    #var-label { flex: 1; min-width: 0; }
+
     /* ---- 一覧・入力欄・案内 ---- */
     .list-box {
       width: calc(100% - 16px); max-height: 46vh; overflow-y: auto; margin: 4px 8px;
@@ -241,17 +251,17 @@
     }
 
     /* ---- 最初の 1 回: 設定フォルダを選ぶ ---- */
-    #setup-card {
+    #setup-card, #token-card {
       display: none; position: fixed; inset: 0; z-index: 30; padding: 16px;
       align-items: center; justify-content: center; background: rgba(0,0,0,0.75);
     }
-    #setup-card.on { display: flex; }
-    #setup-card .card {
+    #setup-card.on, #token-card.on { display: flex; }
+    #setup-card .card, #token-card .card {
       width: 100%; max-width: 420px; padding: 18px 12px 12px;
       background: var(--bg2); border: 1px solid var(--neon); border-radius: 10px;
       box-shadow: 0 0 24px rgba(0,255,204,0.35);
     }
-    #setup-card h2 { font-size: 18px; color: var(--neon); padding: 0 8px 6px; }
+    #setup-card h2, #token-card h2 { font-size: 18px; color: var(--neon); padding: 0 8px 6px; }
 
     #footer {
       width: 100%; max-width: var(--col); padding: 20px 12px 8px; font-size: 12px; line-height: 1.7;
@@ -302,6 +312,10 @@
 
 <!-- ===== 対局 ===== -->
 <div id="page-game" class="page on">
+  <div id="var-row">
+    <span id="var-label"></span>
+    <button id="btn-var-back" class="mini">本譜に戻る</button>
+  </div>
   <div id="kihu-display-row">
     <span id="kihu-display-text">棋譜: <span id="kihu-display">(なし)</span></span>
     <button id="btn-display-copy" class="mini" title="棋譜をコピー">コピー</button>
@@ -450,6 +464,13 @@
 
 <!-- ===== 設定（設定フォルダ・GitHub・探索） ===== -->
 <div id="page-settings" class="page">
+  <div class="group-title">アプリの更新</div>
+  <div id="app-version" class="note"></div>
+  <div class="btn-grid c1">
+    <button id="btn-app-update">更新</button>
+  </div>
+  <div id="app-status" class="note"></div>
+
   <div class="group-title">設定フォルダ</div>
   <div id="folder-status" class="note"></div>
   <div id="folder-buttons" class="btn-grid c2">
@@ -487,14 +508,31 @@
 <div id="setup-card">
   <div class="card">
     <h2>設定フォルダ</h2>
-    <div class="note">設定と GitHub のトークンを <b>othello10-settings.json</b> として保存するフォルダを選びます。</div>
+    <div id="setup-note" class="note"></div>
+    <div class="btn-grid c1">
+      <button id="btn-setup-connect" class="on"></button>
+    </div>
     <div class="btn-grid c2">
-      <button id="btn-setup-pick" class="on">フォルダを選ぶ</button>
-      <button id="btn-setup-later">あとで</button>
+      <button id="btn-setup-pick">フォルダを選ぶ</button>
+      <button id="btn-setup-later">今回は使わない</button>
     </div>
   </div>
 </div>
 
+<!-- ===== GitHub のトークンを尋ねる（最初の 1 回と、接続に失敗したとき） ===== -->
+<div id="token-card">
+  <div class="card">
+    <h2>GitHub のトークン</h2>
+    <div id="token-note" class="note"></div>
+    <input id="token-input" class="text-input" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+    <div class="btn-grid c2">
+      <button id="btn-token-save" class="on">保存</button>
+      <button id="btn-token-later">あとで</button>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="build-stamp">{"hash": "6d8e791b5f50791157c2475ced3db25dbe597be2", "built": "2026-12-05T04:18:24Z"}</script>
 <div id="footer">
   OTHELLO CYBER<br>
   <span id="book-status"></span><br>
@@ -121306,7 +121344,33 @@ function gameInit() {
   _turn = _start.turn; _index = 0;
   _board = _start.board;
 }
-function kihuInit() { _kihuCur = ''; _kihuAuto = ''; }
+function kihuInit() { _kihuCur = ''; _kihuAuto = ''; _main = ''; _var = ''; _branch = 0; }
+
+// ---- 通常対局の「本譜」と「変化」 ----
+// _main   本譜。読み込んだ棋譜か、打ち進めた棋譜の全体。戻っても、別の手を打っても残る
+// _var    変化（本譜と違う手を打ってからの棋譜の全体。1 本だけ。'' なら本譜の上にいる）
+// _branch 変化が本譜から分かれた手数
+// _kihuCur は、どちらの上にいても「今の局面までの棋譜」
+let _main = '', _var = '', _branch = 0;
+
+// 通常対局で 1 手打ったあと（before は打つ前の棋譜）
+function lineMoved(before) {
+  if (_var) { if (!_var.startsWith(_kihuCur)) _var = _kihuCur; return; }   // 変化の中: 違う手なら、その先を打ち直す
+  if (_main.startsWith(_kihuCur)) return;                                  // 本譜と同じ手: 本譜の上を進んだだけ
+  if (before === _main) { _main = _kihuCur; return; }                      // 本譜の最後から打ち足した
+  _branch = before.length / 2; _var = _kihuCur;                            // 本譜と違う手: 変化が始まる
+}
+// コピー・SAVE・暗記への追加の対象: 本譜の上なら本譜の全体、変化の中なら変化の全体
+function lineKifu() { return _mode === 'free' ? (_var || _main || _kihuCur) : _kihuCur; }
+// 変化をやめて、分かれた局面へ戻る
+function backToMain() {
+  if (_mode !== 'free' || !_var) return;
+  _var = '';
+  _index = Math.min(_branch, _main.length / 2);
+  _kihuCur = _main.slice(0, _index * 2);
+  replayKihu(_kihuCur, _index);
+  refresh();
+}
 
 function put2kihu(put) { return idToName(putToId(put)); }
 
@@ -121318,8 +121382,10 @@ function advance(put) {
 
 function doMove(put) {
   if (!(put & makeLegalBoard(_board))) return false;
+  const before = _kihuCur;
   _kihuCur += put2kihu(put);
   advance(put);
+  if (_mode === 'free') lineMoved(before);
   return true;
 }
 
@@ -121535,7 +121601,16 @@ function render() {
   // 盤の上はこの 1 行だけ。行が増えると盤が動くので、終局も同じ行の中に出す
   const turnStr = legal === 0n && gameOver() ? 'ゲーム終了' : (_turn ? '⬜白番' : '⬛黒番');
   $('indicator').textContent = `⬛${blackCnt}  ⬜${whiteCnt}  ${turnStr}  ${_index}手目`;
-  $('kihu-display').textContent = _kihuCur || '(なし)';
+  // 棋譜: 本譜（変化の中なら変化）の全体を出し、今の局面より先は薄くする
+  const line = lineKifu(), kbox = $('kihu-display');
+  kbox.textContent = line ? '' : '(なし)';
+  if (line) {
+    kbox.appendChild(el('span', '', line.slice(0, _kihuCur.length)));
+    if (line.length > _kihuCur.length) kbox.appendChild(el('span', 'kifu-rest', line.slice(_kihuCur.length)));
+  }
+  const inVar = _mode === 'free' && !!_var;
+  $('var-row').classList.toggle('on', inVar);
+  $('var-label').textContent = inVar ? `変化（${_branch + 1} 手目から）` : '';
   $('opening-line').textContent = _mode === 'free' ? _openingText : '';
   renderCands();
 }
@@ -121977,6 +122052,15 @@ function rememberForRedo() {
 
 function stepBack(n) {
   if (_index <= 0) return;
+  if (_mode === 'free') {
+    _index = Math.max(0, _index - n);
+    // 分かれた局面か、それより前まで戻ったら、変化は捨てて本譜に戻る
+    if (_var && _index <= _branch) _var = '';
+    _kihuCur = (_var || _main).slice(0, _index * 2);
+    replayKihu(_kihuCur, _index);
+    refresh();
+    return;
+  }
   rememberForRedo();
   _index = Math.max(0, _index - n);
   _kihuCur = _kihuCur.slice(0, _index * 2);
@@ -121994,6 +122078,15 @@ function stepBack(n) {
 }
 
 function stepForward(n) {
+  if (_mode === 'free') {
+    // 変化の中なら変化を、そうでなければ本譜を再生する
+    const line = _var || _main;
+    _index = Math.min(line.length / 2, _index + n);
+    _kihuCur = line.slice(0, _index * 2);
+    replayKihu(_kihuCur, _index);
+    refresh();
+    return;
+  }
   if (_kihuCur.slice(0, _index*2) === _kihuAuto.slice(0, _index*2)) {
     _index = n === 1 ? _index + 1 : Math.min(Math.floor(_kihuAuto.length / 2), _index + n);
     _kihuCur = _kihuAuto.slice(0, _index * 2);
@@ -122006,6 +122099,7 @@ $('btn-prev').addEventListener('click', () => stepBack(1));
 $('btn-prev5').addEventListener('click', () => stepBack(5));
 $('btn-next').addEventListener('click', () => stepForward(1));
 $('btn-next5').addEventListener('click', () => stepForward(5));
+$('btn-var-back').addEventListener('click', backToMain);
 
 const KIHU_SAVE_KEY = 'othello_kihu_save';
 // 設定フォルダの othello10-settings.json に書き出す項目（ファイルの中の名前 → ブラウザの中の控えのキー）
@@ -122032,7 +122126,7 @@ const store = {
 };
 
 $('btn-save').addEventListener('click', () => {
-  _kihuSave = _kihuCur;
+  _kihuSave = lineKifu();
   store.set(KIHU_SAVE_KEY, _kihuSave);
   showStatus('✔棋譜を保存しました');
 });
@@ -122396,8 +122490,8 @@ function addTarget(defaultName) {
 
 $('btn-add-memo').addEventListener('click', () => {
   if (_start !== STANDARD_START) { setEditStatus('初期配置から始まる棋譜だけ登録できます（「対局」タブで並べた棋譜を使います）'); return; }
-  if (_kihuCur.length < 2) { setEditStatus('棋譜がありません。盤で手を進めるか、「対局」タブで棋譜を読み込みます'); return; }
-  const kifu = _kihuCur.toLowerCase();
+  const kifu = lineKifu().toLowerCase();
+  if (kifu.length < 2) { setEditStatus('棋譜がありません。盤で手を進めるか、「対局」タブで棋譜を読み込みます'); return; }
   const { set, title } = addTarget('棋譜');
   set.entries.push({ title, rest: kifu });
   libChanged(`「${title}」を暗記として追加しました（${kifu.length / 2} 手）`);
@@ -122472,14 +122566,15 @@ function utf8ToBase64(text) {
 $('btn-gh-save').addEventListener('click', async () => {
   const gh = readGh();
   if (!gh.path) { setSaveStatus('保存先のファイルが入っていません', 'err', TO_SETTINGS); return; }
-  const ctx = ghContext(setSaveStatus);
-  if (!ctx) return;
   store.set(GH_KEY, JSON.stringify(gh));
-  setSaveStatus('保存中…', 'busy');
   try {
-    // いまあるファイルの版（sha）を調べる。なければ新しく作る
-    const cur = await ghRead(ctx, gh.path);
-    await ghWrite(ctx, gh.path, serializeList(_lib.model), cur.sha, 'Update ' + gh.path + ' (Othello10)');
+    const done = await ghWithRetry(setSaveStatus, async (ctx) => {
+      setSaveStatus('保存中…', 'busy');
+      // いまあるファイルの版（sha）を調べる。なければ新しく作る
+      const cur = await ghRead(ctx, gh.path);
+      await ghWrite(ctx, gh.path, serializeList(_lib.model), cur.sha, 'Update ' + gh.path + ' (Othello10)');
+    });
+    if (!done) return;
     _libDirty = false;
     setSaveStatus(`保存しました  ${gh.owner}/${gh.repo}/${gh.path}\n1〜2 分で公開の URL に反映されます。ワールドでも、もう一度読み込んでください`, 'ok');
     setEditStatus('');
@@ -122521,14 +122616,61 @@ for (const k of ['owner', 'repo', 'path', 'branch']) {
    ============================================================ */
 const PAGES_BASE = 'https://chosurenderrrr.github.io/OthelloPages/';
 
-// 「設定」タブの保存先とトークン。足りなければ null を返し、理由を say に出す（「設定を開く」のボタン付き）
-function ghContext(say) {
+// ---- トークンを尋ねるダイアログ ----
+let _tokenAsk = null;      // 開いている間の { promise, done }
+// トークンを尋ねる。保存されたらそのトークン、「あとで」なら null
+function askToken(reason) {
+  note($('token-note'), reason || 'GitHub に保存したり、クエストの記録を取得したりするのに使います。作り方は「設定」タブにあります', reason ? 'err' : '');
+  if (_tokenAsk) return _tokenAsk.promise;
+  $('token-input').value = '';
+  $('token-card').classList.add('on');
+  let done;
+  const promise = new Promise((r) => { done = r; });
+  _tokenAsk = { promise, done };
+  return promise;
+}
+function closeTokenAsk(token) {
+  if (!_tokenAsk) return;
+  const { done } = _tokenAsk;
+  _tokenAsk = null;
+  $('token-card').classList.remove('on');
+  done(token);
+}
+$('btn-token-save').addEventListener('click', () => {
+  const token = $('token-input').value.trim();
+  if (!token) return;
+  $('gh-token').value = token;
+  store.set(GH_TOKEN_KEY, token);        // 設定フォルダにも書かれる
+  closeTokenAsk(token);
+});
+$('btn-token-later').addEventListener('click', () => closeTokenAsk(null));
+
+// トークンが違う・期限切れ・権限がない、という失敗か（回数制限の 403 は別）
+function authError(e) { return /^40[13]\b/.test(e.message) && !/rate limit/i.test(e.message); }
+
+// 「設定」タブの保存先とトークン。トークンがなければ尋ねる。足りなければ null を返し、理由を say に出す
+async function ghSession(say) {
   const gh = readGh();
-  const token = $('gh-token').value.trim();
   if (!gh.owner || !gh.repo || !gh.branch) { say('GitHub の保存先（ユーザー名・リポジトリ・ブランチ）が入っていません', 'err', TO_SETTINGS); return null; }
+  let token = $('gh-token').value.trim();
+  if (!token) token = await askToken('');
   if (!token) { say('GitHub のトークンが入っていません', 'err', TO_SETTINGS); return null; }
   store.set(GH_TOKEN_KEY, token);
   return { gh, token };
+}
+
+// GitHub を使う処理 run(ctx) を行う。トークンのせいで失敗したら尋ね直して、同じ処理をやり直す。
+// { ctx, value }。保存先やトークンが足りなければ null（理由は say に出してある）
+async function ghWithRetry(say, run) {
+  for (;;) {
+    const ctx = await ghSession(say);
+    if (!ctx) return null;
+    try { return { ctx, value: await run(ctx) }; }
+    catch (e) {
+      if (!authError(e)) throw e;
+      if (!(await askToken(`GitHub に接続できませんでした: ${e.message}${ghHint(e)}\nトークンを入れ直してください`))) throw e;
+    }
+  }
 }
 
 function ghApi(gh, path) {
@@ -122834,32 +122976,35 @@ async function questSave(where, change, done) {
   if (_qBusy) return false;
   const say = (text, kind, action) => qNote(where, text, kind, action);
   for (const w of ['refresh', 'add', 'want']) qNote(w, '');
-  const ctx = ghContext(say);
-  if (!ctx) return false;
   _qBusy = true;
   try {
-    say('保存中…', 'busy');
-    let commit;
+    let saved;
     try {
-      const cur = await ghRead(ctx, QUEST_CONF);
-      let conf = {};
-      try { conf = cur.text ? JSON.parse(cur.text) : {}; } catch (_) { conf = {}; }
-      const next = {
-        users: (Array.isArray(conf.users) ? conf.users : []).filter((u) => typeof u === 'string'),
-        want: (Array.isArray(conf.want) ? conf.want : []).filter((u) => typeof u === 'string'),
-      };
-      const problem = change(next);
-      if (problem) { say(problem, 'err'); return false; }
-      next.want = next.want.slice(-QUEST_MAX_WANT);
-      next.refresh = new Date().toISOString();
-      commit = await ghWrite(ctx, QUEST_CONF, JSON.stringify(next, null, 1) + '\n', cur.sha, 'Update ' + QUEST_CONF + ' (Othello10)');
-      _qConf = next;
-      renderQuest();
+      saved = await ghWithRetry(say, async (ctx) => {
+        say('保存中…', 'busy');
+        const cur = await ghRead(ctx, QUEST_CONF);
+        let conf = {};
+        try { conf = cur.text ? JSON.parse(cur.text) : {}; } catch (_) { conf = {}; }
+        const next = {
+          users: (Array.isArray(conf.users) ? conf.users : []).filter((u) => typeof u === 'string'),
+          want: (Array.isArray(conf.want) ? conf.want : []).filter((u) => typeof u === 'string'),
+        };
+        const problem = change(next);
+        if (problem) return { problem };
+        next.want = next.want.slice(-QUEST_MAX_WANT);
+        next.refresh = new Date().toISOString();
+        const commit = await ghWrite(ctx, QUEST_CONF, JSON.stringify(next, null, 1) + '\n', cur.sha, 'Update ' + QUEST_CONF + ' (Othello10)');
+        return { commit, next };
+      });
     } catch (e) {
       say('保存できませんでした: ' + e.message + ghHint(e), 'err');
       return false;
     }
-    try { await questWait(ctx, commit, say, done); }
+    if (!saved) return false;
+    if (saved.value.problem) { say(saved.value.problem, 'err'); return false; }
+    _qConf = saved.value.next;
+    renderQuest();
+    try { await questWait(saved.ctx, saved.value.commit, say, done); }
     catch (e) { say(`${done}取得が終わったかを確かめられませんでした: ${e.message}`, 'err'); }
     return true;
   } finally {
@@ -122943,7 +123088,7 @@ $('btn-q-want').addEventListener('click', async () => {
 
 $('btn-q-refresh').addEventListener('click', async () => {
   if (_qBusy) return;
-  if (!$('gh-token').value.trim()) {
+  if (!$('gh-token').value.trim() && !(await askToken(''))) {
     // トークンがなければ、公開されている記録を読み直すだけ
     await loadQuest();
     qNote('refresh', '公開されている記録を読み直しました。新しく取得するには、GitHub のトークンが要ります', '', TO_SETTINGS);
@@ -122994,7 +123139,6 @@ async function loadBook() {
    設定（ブラウザの中の控えと、設定フォルダの othello10-settings.json）
    ============================================================ */
 const SETTINGS_FILE = 'othello10-settings.json';
-const SETUP_KEY = 'o10_setup_done';        // 最初の案内を済ませたか（この端末だけの話なので、ファイルには書かない）
 const FOLDER_OK = typeof window.showDirectoryPicker === 'function';
 let _dir = null;            // 接続している設定フォルダ
 let _dirWaiting = null;     // 前回のフォルダ。使うには、ボタンを押して許可し直す必要がある
@@ -123121,7 +123265,6 @@ async function pickFolder() {
   try { dir = await window.showDirectoryPicker({ id: 'o10-settings', mode: 'readwrite' }); }
   catch (e) { if (!e || e.name !== 'AbortError') setFolderStatus('フォルダを選べませんでした: ' + e.message, 'err'); return; }
   if (!(await connectFolder(dir))) return;
-  store.set(SETUP_KEY, '1');
   dirStore('readwrite', (s) => s.put(dir, 'dir')).catch(() => {});
 }
 
@@ -123134,6 +123277,27 @@ async function reconnectFolder() {
   }
 }
 
+// 起動のとき、設定フォルダにつながっていなければ最初に出すカード
+function showSetupCard() {
+  const waiting = !!_dirWaiting;
+  $('btn-setup-connect').classList.toggle('on', waiting);
+  $('btn-setup-connect').textContent = waiting ? `「${_dirWaiting.name}」に接続` : '';
+  $('btn-setup-pick').textContent = waiting ? '別のフォルダを選ぶ' : 'フォルダを選ぶ';
+  $('btn-setup-pick').classList.toggle('on', !waiting);
+  $('setup-note').textContent = waiting ? '前回の設定フォルダに接続します。' : `設定と GitHub のトークンを ${SETTINGS_FILE} として保存するフォルダを選びます。`;
+  $('setup-card').classList.add('on');
+}
+// カードのボタンから: つなぐ処理をして、つながらなければもう一度カードを出す
+async function setupTry(connect) {
+  $('setup-card').classList.remove('on');
+  await connect();
+  if (_dir) folderReady(); else showSetupCard();
+}
+// 設定フォルダにつながったあと: トークンがまだなければ尋ねる
+function folderReady() {
+  if (!store.get(GH_TOKEN_KEY)) askToken('');
+}
+
 async function startFolder() {
   if (!FOLDER_OK) {
     $('folder-buttons').style.display = 'none';
@@ -123142,26 +123306,100 @@ async function startFolder() {
   }
   let dir = null;
   try { dir = await dirStore('readonly', (s) => s.get('dir')); } catch (_) {}
-  if (!dir) {
-    showFolder();
-    if (!store.get(SETUP_KEY)) $('setup-card').classList.add('on');
-    return;
+  if (dir) {
+    let permission = 'prompt';
+    try { permission = await dir.queryPermission({ mode: 'readwrite' }); } catch (_) {}
+    if (permission === 'granted' && (await connectFolder(dir))) { folderReady(); return; }
+    if (!_dir) _dirWaiting = dir;
   }
-  let permission = 'prompt';
-  try { permission = await dir.queryPermission({ mode: 'readwrite' }); } catch (_) {}
-  if (permission === 'granted') await connectFolder(dir);
-  else { _dirWaiting = dir; showFolder(); }
+  showFolder();
+  showSetupCard();
 }
 
-$('btn-folder-pick').addEventListener('click', pickFolder);
-$('btn-folder-reconnect').addEventListener('click', reconnectFolder);
+$('btn-folder-pick').addEventListener('click', async () => { await pickFolder(); if (_dir) folderReady(); });
+$('btn-folder-reconnect').addEventListener('click', async () => { await reconnectFolder(); if (_dir) folderReady(); });
 $('btn-folder-off').addEventListener('click', () => {
   _dir = null; _dirWaiting = null;
   dirStore('readwrite', (s) => s.delete('dir')).catch(() => {});
   showFolder();
 });
-$('btn-setup-pick').addEventListener('click', () => { $('setup-card').classList.remove('on'); pickFolder(); });
-$('btn-setup-later').addEventListener('click', () => { $('setup-card').classList.remove('on'); store.set(SETUP_KEY, '1'); });
+$('btn-setup-connect').addEventListener('click', () => setupTry(reconnectFolder));
+$('btn-setup-pick').addEventListener('click', () => setupTry(pickFolder));
+$('btn-setup-later').addEventListener('click', () => $('setup-card').classList.remove('on'));
+
+/* ============================================================
+   アプリの更新（GitHub に載っている Othello10.html を取り、端末の控えと入れ替える）
+   ============================================================ */
+const APP_FILE = 'Othello10.html', APP_DIR = 'docs';
+const APP_UPDATED_KEY = 'o10_app_updated';
+function setAppStatus(text, kind) { note($('app-status'), text, kind); }
+// 公開 URL から開いていて、控えの仕組みがあるときだけ更新できる
+function appCanUpdate() {
+  return location.protocol === 'https:' && typeof caches !== 'undefined' && typeof crypto !== 'undefined' && !!crypto.subtle && !!navigator.serviceWorker;
+}
+function showAppVersion() {
+  let built = '';
+  try { built = localTime(JSON.parse($('build-stamp').textContent).built); } catch (_) {}
+  $('app-version').textContent = built ? `この版: ${built}` : 'この版: 日時の記録がありません';
+}
+
+// GitHub から読む。トークンがあれば使い、なくても読める（公開のリポジトリ）。トークンのせいで失敗したら尋ね直す
+async function ghPublicGet(url, accept) {
+  for (;;) {
+    const token = $('gh-token').value.trim();
+    const res = await fetch(url, { headers: token ? { ...ghHeaders(token), 'Accept': accept } : { 'Accept': accept }, cache: 'no-store' });
+    if (res.ok) return res;
+    const e = await ghFail(res);
+    if (!token || !authError(e)) throw e;
+    if (!(await askToken(`GitHub に接続できませんでした: ${e.message}${ghHint(e)}\nトークンを入れ直してください`))) throw e;
+  }
+}
+
+// git が付けるファイルの名前（blob の sha）。GitHub の一覧に出る sha と比べられる
+async function gitBlobSha(bytes) {
+  const head = new TextEncoder().encode(`blob ${bytes.length}\0`);
+  const all = new Uint8Array(head.length + bytes.length);
+  all.set(head); all.set(bytes, head.length);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+let _appBusy = false;
+async function appUpdate() {
+  if (_appBusy) return;
+  if (!appCanUpdate()) { setAppStatus('公開 URL から開いたときに使えます'); return; }
+  // 控えの仕組みがまだ動き出していない（初めて開いた直後）
+  if (!navigator.serviceWorker.controller) { setAppStatus('準備ができていません。ページを開き直してから、もう一度押してください'); return; }
+  _appBusy = true;
+  try {
+    setAppStatus('調べています…', 'busy');
+    const gh = readGh(), enc = encodeURIComponent;
+    const repo = `https://api.github.com/repos/${enc(gh.owner)}/${enc(gh.repo)}`;
+    const list = await (await ghPublicGet(`${repo}/contents/${APP_DIR}?ref=${enc(gh.branch)}`, 'application/vnd.github+json')).json();
+    const entry = (Array.isArray(list) ? list : []).find((f) => f && f.name === APP_FILE);
+    if (!entry || !entry.sha) throw new Error(`${APP_DIR}/${APP_FILE} が見つかりません`);
+    // いま動いている版（端末の控え）と比べる
+    const page = location.origin + location.pathname;
+    const mine = new Uint8Array(await (await fetch(page)).arrayBuffer());
+    if ((await gitBlobSha(mine)) === entry.sha) { setAppStatus('最新です', 'ok'); return; }
+    setAppStatus(`新しい版をダウンロードしています…（約 ${Math.round((entry.size || 0) / 1048576)} MB）`, 'busy');
+    const bytes = new Uint8Array(await (await ghPublicGet(`${repo}/git/blobs/${enc(entry.sha)}`, 'application/vnd.github.raw')).arrayBuffer());
+    // 途中で切れたものや別のものを入れてしまわないよう、確かめてから入れ替える
+    if ((await gitBlobSha(bytes)) !== entry.sha) throw new Error('ダウンロードした内容が壊れています。もう一度押してください');
+    const names = (await caches.keys()).filter((k) => k.startsWith('othello10-'));
+    if (names.length === 0) names.push('othello10-update');
+    for (const name of names) {
+      await (await caches.open(name)).put(page, new Response(bytes, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+    }
+    try { sessionStorage.setItem(APP_UPDATED_KEY, '1'); } catch (_) {}
+    setAppStatus('更新しました。読み込み直します…', 'ok');
+    location.reload();
+  } catch (e) {
+    setAppStatus('更新できませんでした: ' + e.message + ghHint(e), 'err');
+  } finally {
+    _appBusy = false;
+  }
+}
+$('btn-app-update').addEventListener('click', appUpdate);
 
 /* ============================================================
    起動
@@ -123183,6 +123421,10 @@ computeOpenings();
 resizeCanvas();
 updateBanner();
 _started = true;
+showAppVersion();
+try {
+  if (sessionStorage.getItem(APP_UPDATED_KEY)) { sessionStorage.removeItem(APP_UPDATED_KEY); setAppStatus('更新しました', 'ok'); }
+} catch (_) {}
 if (_evalOn) triggerEval();
 loadBook();
 startFolder();
