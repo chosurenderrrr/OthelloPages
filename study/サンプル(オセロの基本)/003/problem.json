@@ -1,0 +1,7 @@
+{
+  "problemType": "order",
+  "questions": [{ "type": "text", "content": "数の小さい順に並べてください。" }],
+  "items": ["隅のマスの数", "1 辺のマスの数", "盤全体のマスの数"],
+  "dummies": [],
+  "explanation": "隅は 4、1 辺は 8、盤全体は 64 です。"
+}

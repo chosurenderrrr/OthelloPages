@@ -1,0 +1,6 @@
+{
+  "questions": [{ "type": "text", "content": "オセロの盤のマスは、全部でいくつですか?" }],
+  "corrects": ["64"],
+  "wrongs": ["36", "81", "100"],
+  "explanation": "盤は 8 × 8 で、64 マスです。"
+}

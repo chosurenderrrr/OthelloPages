@@ -1,0 +1,6 @@
+{
+  "questions": [{ "type": "text", "content": "隅のマスをすべて選んでください。" }],
+  "corrects": ["a1", "h1", "a8", "h8"],
+  "wrongs": ["b2", "d4", "e5"],
+  "explanation": "隅は a1、h1、a8、h8 の 4 つです。\nb2 は隅の斜め隣(X)、d4 と e5 は中央のマスです。"
+}
